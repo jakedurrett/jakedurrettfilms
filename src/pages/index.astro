@@ -1,50 +1,515 @@
 ---
-import { getEmDashCollection, getSiteSettings } from "emdash";
-import { Image } from "emdash/ui";
+import { getSiteSettings } from "emdash";
 import Base from "../layouts/Base.astro";
 import { resolveStarterSiteIdentity } from "../utils/site-identity";
 
-const { entries: posts, cacheHint } = await getEmDashCollection("posts", {
-	orderBy: { published_at: "desc" },
-	limit: 10,
-});
 const { siteTitle, siteTagline } = resolveStarterSiteIdentity(
 	await getSiteSettings(),
 );
-if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+
+const strengths = [
+	{
+		title: "Design and brand systems",
+		body: "Builds complete brand systems from positioning through identity, messaging, and web, and is experienced in Figma and UI/UX design with a primary focus on system architecture and wireframing.",
+	},
+	{
+		title: "Web and front-end build",
+		body: "Proficient in HTML, jQuery, and CSS, with strong skills in ADA-compliant design, SEO, content best practices, QA, and user testing.",
+	},
+	{
+		title: "Production and cinematography",
+		body: "Highly proficient with professional cinema systems, including RED, ARRI, Sony, and Canon, broadcast systems, lighting design, and location audio, and an expert in the Adobe Creative Suite with exceptional skills in Premiere Pro, Photoshop, Illustrator, InDesign, and Lightroom.",
+	},
+	{
+		title: "Technical leadership and systems",
+		body: "Production-focused project management with an eye on the big picture, designing functional businesses and implementing the workplace platforms and AI-enabled systems a small team needs to run like a large one.",
+	},
+];
+
+const films = [
+	{ caption: "Northern Michigan" },
+	{ caption: "Sierra Foothills" },
+	{ caption: "Joshua Tree" },
+	{ caption: "Milky Way" },
+];
 ---
 
 <Base title={siteTitle} description={siteTagline}>
-	<h1>Recent Posts</h1>
+	{/* ===== Hero ===== */}
+	<section class="section hero">
+		<div class="wrap">
+			<h1 class="hero__title">
+				Hi, I&rsquo;m Jake Durrett, a creative director and brand strategist
+				based in Birmingham, Michigan.
+			</h1>
+		</div>
+	</section>
 
-	{
-		posts.length === 0 ? (
-			<p>
-				No posts yet. <a href="/_emdash/admin/content/posts/new">Create one</a>.
-			</p>
-		) : (
-			<ul>
-				{posts.map((post) => (
-					<li>
-						<a href={`/posts/${post.id}`}>
-							{post.data.featured_image && (
-								<div {...post.edit.featured_image}><Image image={post.data.featured_image} /></div>
-							)}
-							<h2 {...post.edit.title}>{post.data.title}</h2>
-						</a>
-						{post.data.excerpt && <p {...post.edit.excerpt}>{post.data.excerpt}</p>}
-						{post.data.publishedAt && (
-							<time datetime={post.data.publishedAt.toISOString()}>
-								{post.data.publishedAt.toLocaleDateString("en-US", {
-									year: "numeric",
-									month: "long",
-									day: "numeric",
-								})}
-							</time>
-						)}
-					</li>
-				))}
+	{/* ===== Current Creative ===== */}
+	<section class="section cc" aria-labelledby="cc-heading">
+		<div class="wrap cc__grid">
+			<div class="cc__text">
+				<h2 id="cc-heading" class="cc__heading">
+					After almost two decades in the agency world building brands for
+					everyone from technology firms to global financial institutions, I
+					founded Current Creative Company.
+				</h2>
+				<p class="measure">
+					Current Creative is a strategic branding and design studio for
+					mission-driven institutions, the museums, schools, libraries,
+					nonprofits, and founders building things that matter. It pairs brand
+					strategy and design with something most studios cannot offer, which is
+					the ability to build the AI-enabled systems a small team needs to run
+					like a large one. The studio builds the brand and the operating system
+					behind it, so the work still looks and sounds like real brand work
+					rather than automation. Current Creative runs on the same systems it
+					builds, which is the clearest proof they work.
+				</p>
+				<p class="measure cc__cta-copy">
+					If you have a brand that needs real strategy and a team that can build
+					it, that is where we should talk.
+				</p>
+				<a
+					class="btn"
+					href="https://currentcreative.co"
+					target="_blank"
+					rel="noopener noreferrer">Visit Current Creative Company</a
+				>
+			</div>
+			<div class="cc__portrait">
+				<div class="media-placeholder media-placeholder--portrait">
+					<span>Portrait</span>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	{/* ===== What I'm good at ===== */}
+	<section class="section strengths" aria-labelledby="strengths-heading">
+		<div class="wrap">
+			<h2 id="strengths-heading" class="strengths__heading">
+				What I&rsquo;m good at
+			</h2>
+			<ul class="strengths__list">
+				{
+					strengths.map((s) => (
+						<li class="strength">
+							<h3 class="strength__title">{s.title}</h3>
+							<p class="strength__body">{s.body}</p>
+						</li>
+					))
+				}
 			</ul>
-		)
-	}
+		</div>
+	</section>
+
+	{/* ===== Reel ===== */}
+	<section class="section reel" aria-labelledby="reel-heading">
+		<div class="wrap">
+			<h2 id="reel-heading" class="visually-hidden">Reel</h2>
+			<figure class="reel__frame">
+				<div class="media-placeholder media-placeholder--reel">
+					<span>Reel</span>
+				</div>
+				<button class="reel__play" type="button" aria-label="Play reel">
+					<svg
+						width="34"
+						height="34"
+						viewBox="0 0 24 24"
+						fill="currentColor"
+						aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg
+					>
+				</button>
+			</figure>
+		</div>
+	</section>
+
+	{/* ===== Outside the studio ===== */}
+	<section class="section outside" aria-labelledby="outside-heading">
+		<div class="wrap">
+			<div class="outside__intro">
+				<h2 id="outside-heading" class="outside__heading measure">
+					Outside the studio, I enjoy exploring the world with my wife and two
+					young daughters and capturing it along the way.
+				</h2>
+				<p class="measure">
+					I spent years as a producer and cinematographer, and I&rsquo;ve never
+					put the camera down. On days off, you&rsquo;ll find me mostly shooting
+					timelapses, long exposures, and whatever I find when I travel. I post
+					the ongoing work to my personal Instagram at @jakedurrettfilms.
+				</p>
+			</div>
+
+			<ul class="films">
+				{
+					films.map((f) => (
+						<li class="film">
+							<div class="media-placeholder media-placeholder--film">
+								<span>{f.caption}</span>
+							</div>
+							<figcaption class="film__caption">{f.caption}</figcaption>
+						</li>
+					))
+				}
+			</ul>
+
+			<div class="ig">
+				<p class="eyebrow">From Instagram</p>
+				<a
+					class="ig__handle"
+					href="https://www.instagram.com/jakedurrettfilms"
+					target="_blank"
+					rel="noopener noreferrer">@jakedurrettfilms</a
+				>
+				<ul class="ig__feed" aria-label="Recent Instagram posts">
+					{
+						Array.from({ length: 8 }).map(() => (
+							<li class="ig__cell">
+								<div class="media-placeholder media-placeholder--ig" />
+							</li>
+						))
+					}
+				</ul>
+			</div>
+		</div>
+	</section>
+
+	{/* ===== Contact ===== */}
+	<section class="section contact" aria-labelledby="contact-heading">
+		<div class="wrap contact__grid">
+			<div class="contact__intro">
+				<h2 id="contact-heading" class="contact__heading">Get in touch</h2>
+				<p class="lede">Let&rsquo;s talk about what you&rsquo;re making.</p>
+				<dl class="contact__details">
+					<div>
+						<dt>Call or text</dt>
+						<dd><a class="textlink" href="tel:+14154126424">415-412-6424</a></dd>
+					</div>
+					<div>
+						<dt>Email</dt>
+						<dd>
+							<a class="textlink" href="mailto:jake@jakedurrett.com"
+								>jake@jakedurrett.com</a
+							>
+						</dd>
+					</div>
+				</dl>
+			</div>
+
+			<form class="contact__form" id="contact-form" novalidate>
+				<div class="field-row">
+					<div class="field">
+						<label for="first-name">First name</label>
+						<input id="first-name" name="first_name" type="text" autocomplete="given-name" required />
+					</div>
+					<div class="field">
+						<label for="last-name">Last name</label>
+						<input id="last-name" name="last_name" type="text" autocomplete="family-name" required />
+					</div>
+				</div>
+				<div class="field">
+					<label for="email">Email</label>
+					<input id="email" name="email" type="email" autocomplete="email" required />
+				</div>
+				<div class="field">
+					<label for="message">Message</label>
+					<textarea id="message" name="message" rows="5" required></textarea>
+				</div>
+				<button class="btn" type="submit">Send message</button>
+				<p class="contact__note" id="contact-note" role="status" aria-live="polite"></p>
+			</form>
+		</div>
+	</section>
 </Base>
+
+<style>
+	.visually-hidden {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		padding: 0;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	/* ===== Media placeholders (temporary — real assets drop in next) ===== */
+	.media-placeholder {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: var(--surface);
+		border: 1px dashed color-mix(in srgb, var(--ink-soft) 40%, transparent);
+		border-radius: var(--radius);
+		color: var(--ink-soft);
+		font-size: var(--step--1);
+		letter-spacing: 0.02em;
+		width: 100%;
+	}
+	.media-placeholder--portrait {
+		aspect-ratio: 4 / 5;
+	}
+	.media-placeholder--reel {
+		aspect-ratio: 16 / 9;
+		border-radius: var(--radius-lg);
+	}
+	.media-placeholder--film {
+		aspect-ratio: 4 / 3;
+	}
+	.media-placeholder--ig {
+		aspect-ratio: 1 / 1;
+		border-radius: var(--radius-sm);
+	}
+
+	/* ===== Hero ===== */
+	.hero {
+		padding-block: clamp(4rem, 9vw, 8rem) clamp(3rem, 6vw, 5rem);
+	}
+	.hero__title {
+		font-size: var(--step-4);
+		font-weight: 400;
+		max-width: 20ch;
+	}
+
+	/* ===== Current Creative ===== */
+	.cc__grid {
+		display: grid;
+		grid-template-columns: 1.5fr 1fr;
+		gap: clamp(2rem, 5vw, 4.5rem);
+		align-items: start;
+	}
+	.cc__heading {
+		font-size: var(--step-2);
+		font-weight: 500;
+		margin-bottom: 1.5rem;
+	}
+	.cc__text p + p {
+		margin-top: 1.25rem;
+	}
+	.cc__cta-copy {
+		color: var(--ink);
+		font-weight: 500;
+	}
+	.cc__text .btn {
+		margin-top: 1.75rem;
+	}
+	.cc__portrait {
+		position: sticky;
+		top: 90px;
+	}
+
+	/* ===== Strengths ===== */
+	.strengths__heading {
+		font-size: var(--step-3);
+		margin-bottom: clamp(2rem, 4vw, 3rem);
+	}
+	.strengths__list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: clamp(1.75rem, 3.5vw, 3rem);
+	}
+	.strength {
+		padding-left: 1.25rem;
+		border-left: 3px solid var(--accent);
+	}
+	.strength__title {
+		font-family: var(--font-body);
+		font-size: var(--step-1);
+		font-weight: 700;
+		letter-spacing: -0.005em;
+		margin-bottom: 0.6rem;
+	}
+	.strength__body {
+		color: var(--ink-soft);
+		font-size: var(--step-0);
+	}
+
+	/* ===== Reel ===== */
+	.reel__frame {
+		position: relative;
+		margin: 0;
+	}
+	.reel__play {
+		position: absolute;
+		inset: 0;
+		margin: auto;
+		width: 86px;
+		height: 86px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border: none;
+		border-radius: 999px;
+		background: color-mix(in srgb, var(--paper) 80%, transparent);
+		color: var(--accent-ink);
+		cursor: pointer;
+		backdrop-filter: blur(4px);
+		box-shadow: 0 8px 30px rgba(0, 0, 0, 0.22);
+		transition: transform 0.18s ease, background 0.18s ease;
+	}
+	.reel__play:hover {
+		transform: scale(1.06);
+		background: var(--paper);
+	}
+	.reel__play svg {
+		margin-left: 4px;
+	}
+
+	/* ===== Outside the studio ===== */
+	.outside__intro {
+		margin-bottom: clamp(2.5rem, 5vw, 4rem);
+	}
+	.outside__heading {
+		font-size: var(--step-2);
+		margin-bottom: 1.25rem;
+	}
+	.outside__intro p {
+		color: var(--ink-soft);
+	}
+	.films {
+		list-style: none;
+		margin: 0 0 clamp(2.5rem, 5vw, 4rem);
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: clamp(1rem, 2.5vw, 1.75rem);
+	}
+	.film {
+		margin: 0;
+	}
+	.film__caption {
+		margin-top: 0.75rem;
+		font-size: var(--step--1);
+		color: var(--ink-soft);
+		letter-spacing: 0.02em;
+	}
+	.ig__handle {
+		display: inline-block;
+		font-family: var(--font-display);
+		font-size: var(--step-1);
+		color: var(--ink);
+		text-decoration: none;
+		margin-bottom: 1.5rem;
+	}
+	.ig__handle:hover {
+		color: var(--accent-ink);
+	}
+	.ig__feed {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(8, 1fr);
+		gap: 0.75rem;
+	}
+	.ig__cell {
+		margin: 0;
+	}
+
+	/* ===== Contact ===== */
+	.contact__grid {
+		display: grid;
+		grid-template-columns: 1fr 1.1fr;
+		gap: clamp(2rem, 5vw, 4.5rem);
+		align-items: start;
+	}
+	.contact__heading {
+		font-size: var(--step-3);
+		margin-bottom: 0.75rem;
+	}
+	.contact__details {
+		margin: 2rem 0 0;
+		display: grid;
+		gap: 1.1rem;
+	}
+	.contact__details dt {
+		font-size: var(--step--1);
+		font-weight: 600;
+		letter-spacing: 0.03em;
+		color: var(--accent-ink);
+		margin-bottom: 0.2rem;
+	}
+	.contact__details dd {
+		margin: 0;
+		font-size: var(--step-1);
+	}
+	.contact__form {
+		display: grid;
+		gap: 1.1rem;
+	}
+	.field-row {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1.1rem;
+	}
+	.field {
+		display: grid;
+		gap: 0.4rem;
+	}
+	.field label {
+		font-size: var(--step--1);
+		font-weight: 600;
+		color: var(--ink-soft);
+	}
+	.field input,
+	.field textarea {
+		font-family: var(--font-body);
+		font-size: var(--step-0);
+		color: var(--ink);
+		background: var(--paper);
+		border: 1px solid var(--line);
+		border-radius: var(--radius-sm);
+		padding: 0.75rem 0.9rem;
+		width: 100%;
+		transition: border-color 0.18s ease;
+	}
+	.field input:focus,
+	.field textarea:focus {
+		border-color: var(--accent);
+		outline: none;
+	}
+	.field textarea {
+		resize: vertical;
+	}
+	.contact__form .btn {
+		justify-self: start;
+	}
+	.contact__note {
+		font-size: var(--step--1);
+		color: var(--ink-soft);
+		min-height: 1.2em;
+		margin: 0;
+	}
+
+	/* ===== Responsive ===== */
+	@media (max-width: 860px) {
+		.cc__grid,
+		.contact__grid {
+			grid-template-columns: 1fr;
+		}
+		.cc__portrait {
+			position: static;
+			order: -1;
+			max-width: 320px;
+		}
+		.ig__feed {
+			grid-template-columns: repeat(4, 1fr);
+		}
+	}
+	@media (max-width: 560px) {
+		.strengths__list {
+			grid-template-columns: 1fr;
+		}
+		.field-row {
+			grid-template-columns: 1fr;
+		}
+		.films {
+			grid-template-columns: 1fr 1fr;
+		}
+	}
+</style>
