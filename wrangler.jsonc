@@ -17,7 +17,11 @@
 		},
 	],
 	"kv_namespaces": [
-		{ "binding": "SESSION", "id": "b3b001f7aa0b47cc9f58306a85bd5a54" },
+		{
+			"binding": "SESSION",
+			"id": "b3b001f7aa0b47cc9f58306a85bd5a54",
+			"preview_id": "b3b001f7aa0b47cc9f58306a85bd5a54",
+		},
 	],
 	// Co-editing rooms, one Durable Object per entry being edited
 	"durable_objects": {
