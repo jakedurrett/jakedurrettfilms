@@ -77,9 +77,21 @@ const films = [
 				>
 			</div>
 			<div class="cc__portrait">
-				<div class="media-placeholder media-placeholder--portrait">
-					<span>Portrait</span>
-				</div>
+				<picture>
+					<source
+						srcset="/assets/img/jake-portrait.webp"
+						type="image/webp"
+					/>
+					<img
+						class="cc__portrait-img"
+						src="/assets/img/jake-portrait.jpg"
+						alt="Jake Durrett"
+						width="1000"
+						height="1421"
+						loading="lazy"
+						decoding="async"
+					/>
+				</picture>
 			</div>
 		</div>
 	</section>
@@ -107,18 +119,32 @@ const films = [
 	<section class="section reel" aria-labelledby="reel-heading">
 		<div class="wrap">
 			<h2 id="reel-heading" class="visually-hidden">Reel</h2>
-			<figure class="reel__frame">
-				<div class="media-placeholder media-placeholder--reel">
-					<span>Reel</span>
-				</div>
-				<button class="reel__play" type="button" aria-label="Play reel">
-					<svg
-						width="34"
-						height="34"
-						viewBox="0 0 24 24"
-						fill="currentColor"
-						aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg
-					>
+			<figure class="reel__frame" id="reel" data-video="fDuX0oy5fVE">
+				<button class="reel__play-wrap" type="button" aria-label="Play reel">
+					<picture>
+						<source
+							srcset="/assets/img/reel-poster.webp"
+							type="image/webp"
+						/>
+						<img
+							class="reel__poster"
+							src="/assets/img/reel-poster.jpg"
+							alt="Jake Durrett reel: Creative Media, Brand Development and Production"
+							width="1280"
+							height="720"
+							loading="lazy"
+							decoding="async"
+						/>
+					</picture>
+					<span class="reel__play" aria-hidden="true">
+						<svg
+							width="34"
+							height="34"
+							viewBox="0 0 24 24"
+							fill="currentColor"
+							aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg
+						>
+					</span>
 				</button>
 			</figure>
 		</div>
@@ -221,6 +247,32 @@ const films = [
 		</div>
 	</section>
 </Base>
+
+<script is:inline>
+	(function () {
+		var fig = document.getElementById("reel");
+		if (!fig) return;
+		var btn = fig.querySelector(".reel__play-wrap");
+		if (!btn) return;
+		btn.addEventListener("click", function () {
+			var id = fig.getAttribute("data-video");
+			if (!id) return;
+			var embed = document.createElement("div");
+			embed.className = "reel__embed";
+			var iframe = document.createElement("iframe");
+			iframe.src =
+				"https://www.youtube-nocookie.com/embed/" +
+				id +
+				"?autoplay=1&rel=0&playsinline=1&modestbranding=1";
+			iframe.title = "Jake Durrett reel";
+			iframe.allow =
+				"autoplay; encrypted-media; picture-in-picture; fullscreen";
+			iframe.setAttribute("allowfullscreen", "");
+			embed.appendChild(iframe);
+			fig.replaceChildren(embed);
+		});
+	})();
+</script>
 
 <style>
 	.visually-hidden {
@@ -334,6 +386,22 @@ const films = [
 		position: relative;
 		margin: 0;
 	}
+	.reel__play-wrap {
+		display: block;
+		width: 100%;
+		padding: 0;
+		border: 0;
+		background: none;
+		cursor: pointer;
+		position: relative;
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+	}
+	.reel__poster {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
 	.reel__play {
 		position: absolute;
 		inset: 0;
@@ -343,21 +411,35 @@ const films = [
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		border: none;
 		border-radius: 999px;
 		background: color-mix(in srgb, var(--paper) 80%, transparent);
 		color: var(--accent-ink);
-		cursor: pointer;
 		backdrop-filter: blur(4px);
 		box-shadow: 0 8px 30px rgba(0, 0, 0, 0.22);
 		transition: transform 0.18s ease, background 0.18s ease;
+		pointer-events: none;
 	}
-	.reel__play:hover {
+	.reel__play-wrap:hover .reel__play,
+	.reel__play-wrap:focus-visible .reel__play {
 		transform: scale(1.06);
 		background: var(--paper);
 	}
 	.reel__play svg {
 		margin-left: 4px;
+	}
+	.reel__embed {
+		position: relative;
+		aspect-ratio: 16 / 9;
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		background: #000;
+	}
+	.reel__embed iframe {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		border: 0;
 	}
 
 	/* ===== Outside the studio ===== */
