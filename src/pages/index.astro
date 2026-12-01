@@ -34,9 +34,34 @@ const heroHeading = str(
 	"Hi, I’m Jake Durrett, a creative director and brand strategist based in Birmingham, Michigan.",
 );
 
+// Fallback copy so the page renders in full even before the Home entry exists
+// in this environment's database. The CMS entry overrides every value here.
+const FALLBACK = {
+	ccHeading:
+		"After almost two decades in the agency world building brands for everyone from technology firms to global financial institutions, I founded Current Creative Company.",
+	ccBody:
+		"Current Creative is a strategic branding and design studio for mission-driven institutions, the museums, schools, libraries, nonprofits, and founders building things that matter. It pairs brand strategy and design with something most studios cannot offer, which is the ability to build the AI-enabled systems a small team needs to run like a large one. The studio builds the brand and the operating system behind it, so the work still looks and sounds like real brand work rather than automation. Current Creative runs on the same systems it builds, which is the clearest proof they work.\n\nIf you have a brand that needs real strategy and a team that can build it, that is where we should talk.",
+	strengths: [
+		{ title: "Design and brand systems", body: "Builds complete brand systems from positioning through identity, messaging, and web, and is experienced in Figma and UI/UX design with a primary focus on system architecture and wireframing." },
+		{ title: "Web and front-end build", body: "Proficient in HTML, jQuery, and CSS, with strong skills in ADA-compliant design, SEO, content best practices, QA, and user testing." },
+		{ title: "Production and cinematography", body: "Highly proficient with professional cinema systems, including RED, ARRI, Sony, and Canon, broadcast systems, lighting design, and location audio, and an expert in the Adobe Creative Suite with exceptional skills in Premiere Pro, Photoshop, Illustrator, InDesign, and Lightroom." },
+		{ title: "Technical leadership and systems", body: "Production-focused project management with an eye on the big picture, designing functional businesses and implementing the workplace platforms and AI-enabled systems a small team needs to run like a large one." },
+	],
+	outsideHeading:
+		"Outside the studio, I enjoy exploring the world with my wife and two young daughters and capturing it along the way.",
+	outsideBody:
+		"I spent years as a producer and cinematographer, and I’ve never put the camera down. On days off, you’ll find me mostly shooting timelapses, long exposures, and whatever I find when I travel. I post the ongoing work to my personal Instagram at @jakedurrettfilms.",
+	films: [
+		{ caption: "Northern Michigan", video: "/assets/video/grayling-v2.mp4", poster: "/assets/img/films/northern-michigan.webp" },
+		{ caption: "Sierra Foothills", video: "/assets/video/murphys.mp4", poster: "/assets/img/films/sierra-foothills.webp" },
+		{ caption: "Joshua Tree", video: "/assets/video/joshuatree.mp4", poster: "/assets/img/films/joshua-tree.webp" },
+		{ caption: "Milky Way", video: "/assets/video/meteor.mp4", poster: "/assets/img/films/milky-way.webp" },
+	],
+};
+
 // Current Creative
-const ccHeading = str(h.cc_heading);
-const ccBody = paragraphs(h.cc_body);
+const ccHeading = str(h.cc_heading, FALLBACK.ccHeading);
+const ccBody = paragraphs(h.cc_body || FALLBACK.ccBody);
 const ccImage = h.cc_image?.src || "/assets/img/jake-portrait.webp";
 const ccImageAlt = str(h.cc_image?.alt, "Jake Durrett");
 const ccButtonLabel = str(h.cc_button_label, "Visit Current Creative Company");
@@ -44,9 +69,10 @@ const ccButtonUrl = str(h.cc_button_url, "https://currentcreativecompany.com");
 
 // Strengths
 const strengthsHeading = str(h.strengths_heading, "What I’m good at");
-const strengths: { title: string; body: string }[] = Array.isArray(h.strengths)
-	? h.strengths
-	: [];
+const strengths: { title: string; body: string }[] =
+	Array.isArray(h.strengths) && h.strengths.length
+		? h.strengths
+		: FALLBACK.strengths;
 
 // Reel
 const reelPoster = h.reel_poster?.src || "/assets/img/reel-poster.webp";
@@ -54,10 +80,10 @@ const reelYouTubeId = str(h.reel_youtube_id, "fDuX0oy5fVE");
 const reelAlt = str(h.reel_alt, "Jake Durrett reel");
 
 // Outside the studio
-const outsideHeading = str(h.outside_heading);
-const outsideBody = paragraphs(h.outside_body);
+const outsideHeading = str(h.outside_heading, FALLBACK.outsideHeading);
+const outsideBody = paragraphs(h.outside_body || FALLBACK.outsideBody);
 const films: { caption: string; video: string; poster: string }[] =
-	Array.isArray(h.films) ? h.films : [];
+	Array.isArray(h.films) && h.films.length ? h.films : FALLBACK.films;
 
 // Instagram
 const igLabel = str(h.instagram_label, "From Instagram");
@@ -688,13 +714,34 @@ const jsonLd = hasOverride
 		text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
 	}
 	.ig-bar {
+		position: relative;
 		display: flex;
 		align-items: baseline;
 		justify-content: space-between;
-		border-bottom: 1px solid var(--line);
 		padding-bottom: 14px;
 		font-size: 15px;
 		color: var(--ink);
+	}
+	/* The rule under the Instagram bar draws left-to-right, matching the
+	   section rules instead of simply fading in. */
+	.ig-bar::after {
+		content: "";
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		height: 1px;
+		background: var(--line);
+		transform-origin: left center;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		:global(.js) .ig-bar.reveal::after {
+			transform: scaleX(0);
+			transition: transform 1.3s cubic-bezier(0.16, 0.8, 0.3, 1);
+		}
+		:global(.js) .ig-bar.reveal:global(.is-visible)::after {
+			transform: scaleX(1);
+		}
 	}
 	.ig-bar__label {
 		font-weight: 600;
