@@ -238,7 +238,8 @@ const jsonLd = hasOverride
 								class="cc__img"
 								src={ccImage}
 								alt={ccImageAlt}
-								loading="lazy"
+								loading="eager"
+								fetchpriority="high"
 								decoding="async"
 							/>
 						)
