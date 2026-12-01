@@ -4,6 +4,12 @@ import { EmDashHead, EmDashBodyStart, EmDashBodyEnd } from "emdash/ui";
 import { createPublicPageContext } from "emdash/page";
 import { resolveStarterSiteIdentity } from "../utils/site-identity";
 import "../styles/theme.css";
+// Self-hosted fonts (Fontsource): served from this origin instead of Google,
+// so there is no render-blocking third-party stylesheet and no extra DNS/TLS
+// to fonts.googleapis.com / fonts.gstatic.com. font-display: swap is built in.
+import "@fontsource-variable/hanken-grotesk/wght.css";
+import "@fontsource/spectral/400.css";
+import "@fontsource/spectral/500.css";
 
 interface Props {
 	title: string;
@@ -130,12 +136,6 @@ const nav = ["linkedin", "instagram", "youtube", "twitter", "facebook", "github"
 			{keywords && <meta name="keywords" content={keywords} />}
 		{faviconUrl && <link rel="icon" href={faviconUrl} />}
 		{faviconUrl && <link rel="apple-touch-icon" href={faviconUrl} />}
-		<link rel="preconnect" href="https://fonts.googleapis.com" />
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-		<link
-			rel="stylesheet"
-			href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;800&family=Spectral:wght@400;500&display=swap"
-		/>
 		<script is:inline>
 			document.documentElement.classList.add("js");
 			(function () {

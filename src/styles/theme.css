@@ -29,7 +29,7 @@
 
 	/* Type */
 	--font-display: "Spectral", Georgia, "Times New Roman", serif;
-	--font-body: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto,
+	--font-body: "Hanken Grotesk Variable", system-ui, -apple-system, "Segoe UI", Roboto,
 		Helvetica, Arial, sans-serif;
 
 	/* Container: 1140 content, matching Figma's 150px gutter at 1440 */
