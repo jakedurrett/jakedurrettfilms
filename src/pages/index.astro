@@ -62,8 +62,8 @@ const FALLBACK = {
 // Current Creative
 const ccHeading = str(h.cc_heading, FALLBACK.ccHeading);
 const ccBody = paragraphs(h.cc_body || FALLBACK.ccBody);
-const ccImage = h.cc_image?.src || "/assets/img/jake-portrait.webp";
-const ccImageAlt = str(h.cc_image?.alt, "Jake Durrett");
+const ccImage = h.cc_image?.url || h.cc_image?.src || "/assets/img/jake-portrait.webp";
+const ccImageAlt = str(h.cc_image?.alt, "Jake Durrett, creative director and brand strategist");
 const ccButtonLabel = str(h.cc_button_label, "Visit Current Creative Company");
 const ccButtonUrl = str(h.cc_button_url, "https://currentcreativecompany.com");
 
@@ -75,7 +75,7 @@ const strengths: { title: string; body: string }[] =
 		: FALLBACK.strengths;
 
 // Reel
-const reelPoster = h.reel_poster?.src || "/assets/img/reel-poster.webp";
+const reelPoster = h.reel_poster?.url || h.reel_poster?.src || "/assets/img/reel-poster.webp";
 const reelYouTubeId = str(h.reel_youtube_id, "fDuX0oy5fVE");
 const reelAlt = str(h.reel_alt, "Jake Durrett reel");
 
@@ -137,7 +137,7 @@ if (!igTiles.length) {
 	igTiles = Array.from({ length: 8 }, (_, i) => ({
 		img: `/assets/img/ig/ig${i + 1}.webp`,
 		link: igUrl,
-		alt: "",
+		alt: `Instagram post by ${igHandle}`,
 		caption: "",
 	}));
 }
@@ -308,6 +308,7 @@ const jsonLd = hasOverride
 								playsinline
 								preload="metadata"
 								poster={f.poster}
+								aria-label={f.caption}
 							>
 								<source src={f.video} type="video/mp4" />
 							</video>
