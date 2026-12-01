@@ -2,15 +2,18 @@
 import { getEmDashEntry, getSiteSettings } from "emdash";
 import Base from "../layouts/Base.astro";
 import { resolveStarterSiteIdentity } from "../utils/site-identity";
+import { HOME_DEFAULTS as D } from "../data/home-defaults";
 
 const settings = await getSiteSettings();
 const { siteTitle, siteTagline } = resolveStarterSiteIdentity(settings);
 
-// Everything on this page is editable in the CMS under the "Home" content type.
-// Media fields fall back to the shipped assets when empty, so the page always
-// renders and uploads in the admin simply override the default.
-// Guarded so the page still renders from fallbacks if the `home` collection
-// has not been applied to this environment's database yet.
+// Every value on this page comes from the CMS "Home" content type. The one
+// set of defaults lives in src/data/home-defaults.ts (imported as D), shared
+// with the seed so the two cannot drift. A field the entry leaves empty, or a
+// request made before the `home` collection exists in this environment's
+// database, falls back to that single definition, so the page never renders
+// blank. Uploading an image to the entry's media field overrides the shipped
+// asset automatically.
 let home: { data?: Record<string, any> } | null = null;
 try {
 	const res = await getEmDashEntry("home", "home");
@@ -29,82 +32,51 @@ const paragraphs = (v: unknown): string[] =>
 		.filter(Boolean);
 
 // Hero
-const heroHeading = str(
-	h.hero_heading,
-	"Hi, I’m Jake Durrett, a creative director and brand strategist based in Birmingham, Michigan.",
-);
-
-// Fallback copy so the page renders in full even before the Home entry exists
-// in this environment's database. The CMS entry overrides every value here.
-const FALLBACK = {
-	ccHeading:
-		"After almost two decades in the agency world building brands for everyone from technology firms to global financial institutions, I founded Current Creative Company.",
-	ccBody:
-		"Current Creative is a strategic branding and design studio for mission-driven institutions, the museums, schools, libraries, nonprofits, and founders building things that matter. It pairs brand strategy and design with something most studios cannot offer, which is the ability to build the AI-enabled systems a small team needs to run like a large one. The studio builds the brand and the operating system behind it, so the work still looks and sounds like real brand work rather than automation. Current Creative runs on the same systems it builds, which is the clearest proof they work.\n\nIf you have a brand that needs real strategy and a team that can build it, that is where we should talk.",
-	strengths: [
-		{ title: "Design and brand systems", body: "Builds complete brand systems from positioning through identity, messaging, and web, and is experienced in Figma and UI/UX design with a primary focus on system architecture and wireframing." },
-		{ title: "Web and front-end build", body: "Proficient in HTML, jQuery, and CSS, with strong skills in ADA-compliant design, SEO, content best practices, QA, and user testing." },
-		{ title: "Production and cinematography", body: "Highly proficient with professional cinema systems, including RED, ARRI, Sony, and Canon, broadcast systems, lighting design, and location audio, and an expert in the Adobe Creative Suite with exceptional skills in Premiere Pro, Photoshop, Illustrator, InDesign, and Lightroom." },
-		{ title: "Technical leadership and systems", body: "Production-focused project management with an eye on the big picture, designing functional businesses and implementing the workplace platforms and AI-enabled systems a small team needs to run like a large one." },
-	],
-	outsideHeading:
-		"Outside the studio, I enjoy exploring the world with my wife and two young daughters and capturing it along the way.",
-	outsideBody:
-		"I spent years as a producer and cinematographer, and I’ve never put the camera down. On days off, you’ll find me mostly shooting timelapses, long exposures, and whatever I find when I travel. I post the ongoing work to my personal Instagram at @jakedurrettfilms.",
-	films: [
-		{ caption: "Northern Michigan", video: "/assets/video/grayling-v2.mp4", poster: "/assets/img/films/northern-michigan.webp" },
-		{ caption: "Sierra Foothills", video: "/assets/video/murphys.mp4", poster: "/assets/img/films/sierra-foothills.webp" },
-		{ caption: "Joshua Tree", video: "/assets/video/joshuatree.mp4", poster: "/assets/img/films/joshua-tree.webp" },
-		{ caption: "Milky Way", video: "/assets/video/meteor.mp4", poster: "/assets/img/films/milky-way.webp" },
-	],
-};
+const heroHeading = str(h.hero_heading, D.heroHeading);
 
 // Current Creative
-const ccHeading = str(h.cc_heading, FALLBACK.ccHeading);
-const ccBody = paragraphs(h.cc_body || FALLBACK.ccBody);
-const ccImage = h.cc_image?.url || h.cc_image?.src || "/assets/img/jake-portrait.webp";
-const ccImageAlt = str(h.cc_image?.alt, "Jake Durrett, creative director and brand strategist");
-const ccButtonLabel = str(h.cc_button_label, "Visit Current Creative Company");
-const ccButtonUrl = str(h.cc_button_url, "https://currentcreativecompany.com");
+const ccHeading = str(h.cc_heading, D.ccHeading);
+const ccBody = paragraphs(h.cc_body || D.ccBody);
+const ccImage = h.cc_image?.url || h.cc_image?.src || D.ccImage;
+const ccImageAlt = str(h.cc_image?.alt, D.ccImageAlt);
+const ccButtonLabel = str(h.cc_button_label, D.ccButtonLabel);
+const ccButtonUrl = str(h.cc_button_url, D.ccButtonUrl);
 
 // Strengths
-const strengthsHeading = str(h.strengths_heading, "What I’m good at");
+const strengthsHeading = str(h.strengths_heading, D.strengthsHeading);
 const strengths: { title: string; body: string }[] =
 	Array.isArray(h.strengths) && h.strengths.length
 		? h.strengths
-		: FALLBACK.strengths;
+		: D.strengths;
 
 // Reel
-const reelPoster = h.reel_poster?.url || h.reel_poster?.src || "/assets/img/reel-poster.webp";
-const reelYouTubeId = str(h.reel_youtube_id, "fDuX0oy5fVE");
-const reelAlt = str(h.reel_alt, "Jake Durrett reel");
+const reelPoster = h.reel_poster?.url || h.reel_poster?.src || D.reelPoster;
+const reelYouTubeId = str(h.reel_youtube_id, D.reelYouTubeId);
+const reelAlt = str(h.reel_alt, D.reelAlt);
 
 // Outside the studio
-const outsideHeading = str(h.outside_heading, FALLBACK.outsideHeading);
-const outsideBody = paragraphs(h.outside_body || FALLBACK.outsideBody);
+const outsideHeading = str(h.outside_heading, D.outsideHeading);
+const outsideBody = paragraphs(h.outside_body || D.outsideBody);
 const films: { caption: string; video: string; poster: string }[] =
-	Array.isArray(h.films) && h.films.length ? h.films : FALLBACK.films;
+	Array.isArray(h.films) && h.films.length ? h.films : D.films;
 
 // Instagram
-const igLabel = str(h.instagram_label, "From Instagram");
-const igHandle = str(h.instagram_handle, "@jakedurrettfilms");
-const igUrl = str(h.instagram_url, "https://www.instagram.com/jakedurrettfilms");
+const igLabel = str(h.instagram_label, D.instagramLabel);
+const igHandle = str(h.instagram_handle, D.instagramHandle);
+const igUrl = str(h.instagram_url, D.instagramUrl);
 
 // Contact
-const contactHeading = str(h.contact_heading, "Get in touch");
-const contactLead = str(h.contact_lead, "Let’s talk about what you’re making.");
-const contactPhone = str(h.contact_phone, "415-412-6424");
+const contactHeading = str(h.contact_heading, D.contactHeading);
+const contactLead = str(h.contact_lead, D.contactLead);
+const contactPhone = str(h.contact_phone, D.contactPhone);
 const contactPhoneHref = "+1" + contactPhone.replace(/[^0-9]/g, "");
-const contactEmail = str(h.contact_email, "jake@jakedurrett.com");
+const contactEmail = str(h.contact_email, D.contactEmail);
 
 // Live Instagram feed via Behold (JSON), feed URL editable in the CMS. Fetched
 // server-side on the Cloudflare Worker, edge-cached, with a graceful fallback
 // to the static crops if the feed is ever unreachable (and in local dev, where
 // the sandbox cannot reach the feed host).
-const BEHOLD_FEED = str(
-	h.instagram_feed_url,
-	"https://feeds.behold.so/nVoN0zQQfjylO0kYmdEU",
-);
+const BEHOLD_FEED = str(h.instagram_feed_url, D.instagramFeedUrl);
 let igTiles: { img: string; link: string; alt: string; caption: string }[] = [];
 try {
 	const controller = new AbortController();
@@ -135,7 +107,7 @@ try {
 }
 if (!igTiles.length) {
 	igTiles = Array.from({ length: 8 }, (_, i) => ({
-		img: `/assets/img/ig/ig${i + 1}.webp`,
+		img: D.instagramTiles[i],
 		link: igUrl,
 		alt: `Instagram post by ${igHandle}`,
 		caption: "",
@@ -149,16 +121,16 @@ const keywords = str(h.keywords);
 const gaId = str(h.analytics_id);
 const canonical = str(h?.seo?.canonical, siteUrl + "/");
 const noindex = h?.seo?.noIndex === true;
-const jobTitle = str(h.schema_job_title, "Creative Director and Brand Strategist");
+const jobTitle = str(h.schema_job_title, D.jobTitle);
 const ogImagePath =
 	h?.seo?.image?.src ||
 	settings.seo?.defaultOgImage?.url ||
-	"/assets/img/og-default.jpg";
+	D.ogImage;
 const ogImage = new URL(ogImagePath, siteUrl + "/").href;
 const sameAs = Object.values(settings.social || {}).filter(
 	(v): v is string => typeof v === "string" && !!v,
 );
-const [locality, region] = str(h.schema_location, "Birmingham, Michigan")
+const [locality, region] = str(h.schema_location, D.schemaLocation)
 	.split(",")
 	.map((s) => s.trim());
 
