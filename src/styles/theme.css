@@ -14,6 +14,10 @@
 	--line: #e4e0d8;
 	--accent: #1e6e6a;
 	--accent-ink: #0f4f4b;
+	/* Rule lines and button rollover. Deliberately fixed in both light and dark
+	   mode (not redefined in the dark blocks below), so the rules read the same
+	   green everywhere. */
+	--rule: #a0c433;
 
 	/* Type */
 	--font-display: "Spectral", Georgia, "Times New Roman", serif;
@@ -134,7 +138,8 @@ a {
 	transition: opacity 0.18s ease;
 }
 .btn:hover {
-	opacity: 0.88;
+	background: var(--rule);
+	color: #1a1a18;
 }
 @media (max-width: 1023px) {
 	.btn {
