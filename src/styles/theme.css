@@ -143,6 +143,23 @@ a {
 	}
 }
 
+/* ===== Scroll reveal (elegant fade + rise) =====
+   Only hides content when JS is active (.js) and motion is allowed, so no-JS
+   and reduced-motion users always see everything with no transition. */
+@media (prefers-reduced-motion: no-preference) {
+	.js .reveal {
+		opacity: 0;
+		transform: translateY(20px);
+		transition: opacity 0.8s cubic-bezier(0.16, 0.8, 0.3, 1),
+			transform 0.8s cubic-bezier(0.16, 0.8, 0.3, 1);
+		transition-delay: var(--reveal-delay, 0ms);
+	}
+	.js .reveal.is-visible {
+		opacity: 1;
+		transform: none;
+	}
+}
+
 /* ===== Reduced motion ===== */
 @media (prefers-reduced-motion: reduce) {
 	html {

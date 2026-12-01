@@ -38,7 +38,7 @@ const films = [
 // crops if the feed is ever unreachable (and in local dev, where the sandbox
 // cannot reach the feed host).
 const BEHOLD_FEED = "https://feeds.behold.so/nVoN0zQQfjylO0kYmdEU";
-let igTiles: { img: string; link: string; alt: string }[] = [];
+let igTiles: { img: string; link: string; alt: string; caption: string }[] = [];
 try {
 	const controller = new AbortController();
 	const timer = setTimeout(() => controller.abort(), 2500);
@@ -60,6 +60,7 @@ try {
 					p.mediaUrl,
 				link: p.permalink,
 				alt: p.prunedCaption || p.caption || "Instagram post by @jakedurrettfilms",
+				caption: p.prunedCaption || p.caption || "",
 			}))
 			.filter((t: { img?: string }) => t.img);
 	}
@@ -71,6 +72,7 @@ if (!igTiles.length) {
 		img: `/assets/img/ig/ig${i + 1}.webp`,
 		link: "https://www.instagram.com/jakedurrettfilms",
 		alt: "",
+		caption: "",
 	}));
 }
 ---
@@ -79,7 +81,7 @@ if (!igTiles.length) {
 	{/* ===== Hero ===== */}
 	<section class="hero">
 		<div class="wrap">
-			<h1 class="hero__title">
+			<h1 class="hero__title reveal">
 				Hi, I&rsquo;m Jake Durrett, a creative director and brand strategist
 				based in Birmingham, Michigan.
 			</h1>
@@ -89,7 +91,7 @@ if (!igTiles.length) {
 	{/* ===== Current Creative ===== */}
 	<section class="cc" aria-labelledby="cc-heading">
 		<div class="wrap ruled cc__grid">
-			<div class="cc__media">
+			<div class="cc__media reveal">
 				<div class="cc__frame">
 					<picture>
 						<source srcset="/assets/img/jake-portrait.webp" type="image/webp" />
@@ -103,7 +105,7 @@ if (!igTiles.length) {
 					</picture>
 				</div>
 			</div>
-			<div class="cc__text">
+			<div class="cc__text reveal" style="--reveal-delay:120ms">
 				<h2 id="cc-heading" class="cc__heading">
 					After almost two decades in the agency world building brands for
 					everyone from technology firms to global financial institutions, I
@@ -137,11 +139,11 @@ if (!igTiles.length) {
 	{/* ===== What I'm good at ===== */}
 	<section class="str" aria-labelledby="str-heading">
 		<div class="wrap ruled">
-			<h2 id="str-heading" class="str__heading">What I&rsquo;m good at</h2>
+			<h2 id="str-heading" class="str__heading reveal">What I&rsquo;m good at</h2>
 			<ul class="str__grid">
 				{
-					strengths.map((s) => (
-						<li class="str__item">
+					strengths.map((s, i) => (
+						<li class="str__item reveal" style={`--reveal-delay:${i * 80}ms`}>
 							<span class="str__bar" aria-hidden="true" />
 							<h3 class="str__title">{s.title}</h3>
 							<p class="str__body">{s.body}</p>
@@ -155,7 +157,7 @@ if (!igTiles.length) {
 	{/* ===== Reel ===== */}
 	<section class="reel">
 		<div class="wrap reel__wrap">
-			<figure class="reel__frame" id="reel" data-video="fDuX0oy5fVE">
+			<figure class="reel__frame reveal" id="reel" data-video="fDuX0oy5fVE">
 				<button class="reel__btn" type="button" aria-label="Play reel">
 					<picture>
 						<source srcset="/assets/img/reel-poster.webp" type="image/webp" />
@@ -180,7 +182,7 @@ if (!igTiles.length) {
 	{/* ===== Outside the studio ===== */}
 	<section class="out" aria-labelledby="out-heading">
 		<div class="wrap ruled out__stack">
-			<div class="out__intro">
+			<div class="out__intro reveal">
 				<h2 id="out-heading" class="out__heading">
 					Outside the studio, I enjoy exploring the world with my wife and two
 					young daughters and capturing it along the way.
@@ -195,8 +197,8 @@ if (!igTiles.length) {
 
 			<ul class="films">
 				{
-					films.map((f) => (
-						<li class="film">
+					films.map((f, i) => (
+						<li class="film reveal" style={`--reveal-delay:${i * 80}ms`}>
 							<video
 								class="film__media"
 								autoplay
@@ -214,7 +216,7 @@ if (!igTiles.length) {
 				}
 			</ul>
 
-			<div class="ig-bar">
+			<div class="ig-bar reveal">
 				<span class="ig-bar__label">From Instagram</span>
 				<a
 					class="ig-bar__handle"
@@ -224,18 +226,43 @@ if (!igTiles.length) {
 				>
 			</div>
 
-			<div class="ig-feed" aria-label="Recent Instagram posts">
+			<div class="ig-feed reveal" aria-label="Recent Instagram posts">
 				<div class="ig-feed__track">
 					{
 						igTiles.map((t) => (
-							<a
-								class="ig-cell"
-								href={t.link}
-								target="_blank"
-								rel="noopener noreferrer"
-							>
-								<img src={t.img} alt={t.alt} loading="lazy" decoding="async" />
-							</a>
+							<figure class="ig-cell">
+								<a
+									class="ig-cell__link"
+									href={t.link}
+									target="_blank"
+									rel="noopener noreferrer"
+								>
+									<img
+										src={t.img}
+										alt={t.alt}
+										loading="lazy"
+										decoding="async"
+									/>
+									<span class="ig-cell__cue" aria-hidden="true">
+										View on IG
+										<svg
+											viewBox="0 0 24 24"
+											width="12"
+											height="12"
+											fill="none"
+											stroke="currentColor"
+											stroke-width="2"
+											stroke-linecap="round"
+											stroke-linejoin="round"
+										>
+											<path d="M7 17 17 7M8 7h9v9" />
+										</svg>
+									</span>
+								</a>
+								{t.caption && (
+									<figcaption class="ig-cell__caption">{t.caption}</figcaption>
+								)}
+							</figure>
 						))
 					}
 				</div>
@@ -246,7 +273,7 @@ if (!igTiles.length) {
 	{/* ===== Contact ===== */}
 	<section class="ct" aria-labelledby="ct-heading">
 		<div class="wrap ruled ct__grid">
-			<div class="ct__info">
+			<div class="ct__info reveal">
 				<h2 id="ct-heading" class="ct__heading">Get in touch</h2>
 				<div class="ct__details">
 					<p class="ct__lead">Let&rsquo;s talk about what you&rsquo;re making.</p>
@@ -259,7 +286,7 @@ if (!igTiles.length) {
 				</div>
 			</div>
 
-			<form class="ct__form" id="contact-form" novalidate>
+			<form class="ct__form reveal" style="--reveal-delay:120ms" id="contact-form" novalidate>
 				<div class="ct__row">
 					<div class="field">
 						<label for="first-name">First name</label>
@@ -573,16 +600,63 @@ if (!igTiles.length) {
 		gap: 12px;
 	}
 	.ig-cell {
-		display: block;
 		flex: 1 1 0;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 7px;
+		margin: 0;
+	}
+	.ig-cell__link {
+		position: relative;
+		display: block;
 		aspect-ratio: 132 / 165;
 		border-radius: 2px;
 		overflow: hidden;
 	}
-	.ig-cell img {
+	.ig-cell__link img {
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
+		transition: transform 0.4s ease;
+	}
+	.ig-cell__link:hover img,
+	.ig-cell__link:focus-visible img {
+		transform: scale(1.04);
+	}
+	.ig-cell__cue {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		align-items: flex-end;
+		gap: 4px;
+		padding: 8px;
+		font-size: 11px;
+		font-weight: 600;
+		color: #fff;
+		background: linear-gradient(
+			to top,
+			rgba(0, 0, 0, 0.62),
+			rgba(0, 0, 0, 0) 55%
+		);
+		opacity: 0;
+		transition: opacity 0.2s ease;
+	}
+	.ig-cell__link:hover .ig-cell__cue,
+	.ig-cell__link:focus-visible .ig-cell__cue {
+		opacity: 1;
+	}
+	.ig-cell__cue svg {
+		margin-bottom: 1px;
+	}
+	.ig-cell__caption {
+		font-size: 11.5px;
+		line-height: 1.32;
+		color: var(--ink-soft);
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
 	}
 
 	/* ----- Contact ----- */
