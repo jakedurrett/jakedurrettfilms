@@ -39,12 +39,17 @@ try {
 config.previews = config.previews || {};
 
 // Binding types to mirror from the top-level config into the previews block.
+// worker_loaders (the LOADER binding) is included so the plugin sandbox, which
+// sandboxed plugins such as Contact Forms depend on, works on preview/staging
+// deployments and not only on production. Without it, preview deploys omit the
+// binding and the sandbox returns SANDBOX_NOT_AVAILABLE.
 const bindingKeys = [
 	"kv_namespaces",
 	"d1_databases",
 	"r2_buckets",
 	"durable_objects",
 	"images",
+	"worker_loaders",
 ];
 
 const mirrored = [];

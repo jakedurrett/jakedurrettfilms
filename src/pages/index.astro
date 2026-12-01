@@ -83,7 +83,58 @@ const contactPhoneHref = contactPhone
 	? "+1" + contactPhone.replace(/[^0-9]/g, "")
 	: "";
 const contactEmail = txt(h.contact_email);
-const formSuccess = txt(h.form_success_message);
+// The contact form lives entirely in the Contact Forms plugin (slug "contact"):
+// its fields, labels, success message, and spam protection are defined there, so
+// this page renders it from the plugin's own definition rather than hard-coding
+// the fields. Styling reuses the site's existing form classes so it looks the
+// same. Resolved in-process on the worker (no HTTP round-trip).
+const CF_PLUGIN = "emdashhq-contact-forms";
+const cfSubmitUrl = `/_emdash/api/plugins/${CF_PLUGIN}/submit`;
+let contactForm:
+	| {
+			submitLabel?: string;
+			successMessage?: string;
+			fields: Array<{
+				key: string;
+				label: string;
+				type: string;
+				required?: boolean;
+				placeholder?: string;
+			}>;
+	  }
+	| null = null;
+try {
+	const em = (Astro.locals as any)?.emdash;
+	if (em?.handlePublicPluginApiRoute) {
+		const res = await em.handlePublicPluginApiRoute(
+			CF_PLUGIN,
+			"GET",
+			"form",
+			new Request(
+				`${Astro.url.origin}/_emdash/api/plugins/${CF_PLUGIN}/form?slug=contact`,
+			),
+		);
+		if (res?.success && res.data && typeof res.data === "object") {
+			contactForm = (res.data as any).form ?? null;
+		}
+	}
+} catch {
+	contactForm = null;
+}
+const cfFields = contactForm?.fields ?? [];
+const cfSuccess =
+	txt(contactForm?.successMessage) || "Thank you, your message has been sent.";
+const cfSubmitLabel = txt(contactForm?.submitLabel) || "Send message";
+const cfAutocomplete = (key: string): string | undefined =>
+	key === "first_name"
+		? "given-name"
+		: key === "last_name"
+			? "family-name"
+			: key === "email"
+				? "email"
+				: undefined;
+const cfInputType = (type: string): string =>
+	type === "email" ? "email" : type === "tel" ? "tel" : type === "url" ? "url" : "text";
 
 // Footer copyright line (supports a {year} token that resolves to the current
 // year). From the CMS; empty renders empty.
@@ -403,34 +454,70 @@ const jsonLd = hasOverride
 				</div>
 			</div>
 
-			<form
-				class="ct__form reveal"
-				style="--reveal-delay:210ms"
-				id="contact-form"
-				data-success={formSuccess}
-				novalidate
-			>
-				<div class="ct__row">
-					<div class="field">
-						<label for="first-name">First name</label>
-						<input id="first-name" name="first_name" type="text" autocomplete="given-name" required />
+			{contactForm ? (
+				<form
+					class="ct__form reveal"
+					style="--reveal-delay:210ms"
+					id="contact-form"
+					method="post"
+					action={cfSubmitUrl}
+					data-success={cfSuccess}
+					novalidate
+				>
+					<input type="hidden" name="cf_slug" value="contact" />
+					<input type="hidden" name="cf_page" value="/" />
+					<input type="hidden" name="cf_ts" value={Date.now()} />
+					<p class="cf-hp" aria-hidden="true">
+						<label>
+							Leave this field empty
+							<input type="text" name="cf_hp" tabindex="-1" autocomplete="off" />
+						</label>
+					</p>
+					<div class="ct__row">
+						{cfFields.slice(0, 2).map((f) => (
+							<div class="field">
+								<label for={`cf-${f.key}`}>{f.label}</label>
+								<input
+									id={`cf-${f.key}`}
+									name={f.key}
+									type={cfInputType(f.type)}
+									autocomplete={cfAutocomplete(f.key)}
+									placeholder={f.placeholder}
+									required={f.required}
+								/>
+							</div>
+						))}
 					</div>
-					<div class="field">
-						<label for="last-name">Last name</label>
-						<input id="last-name" name="last_name" type="text" autocomplete="family-name" required />
-					</div>
-				</div>
-				<div class="field">
-					<label for="email">Email</label>
-					<input id="email" name="email" type="email" autocomplete="email" required />
-				</div>
-				<div class="field">
-					<label for="message">Message</label>
-					<textarea id="message" name="message" required></textarea>
-				</div>
-				<button class="btn" type="submit">Send message</button>
-				<p class="ct__note" id="contact-note" role="status" aria-live="polite"></p>
-			</form>
+					{cfFields.slice(2).map((f) => (
+						<div class="field">
+							<label for={`cf-${f.key}`}>{f.label}</label>
+							{f.type === "textarea" ? (
+								<textarea
+									id={`cf-${f.key}`}
+									name={f.key}
+									placeholder={f.placeholder}
+									required={f.required}
+								></textarea>
+							) : (
+								<input
+									id={`cf-${f.key}`}
+									name={f.key}
+									type={cfInputType(f.type)}
+									autocomplete={cfAutocomplete(f.key)}
+									placeholder={f.placeholder}
+									required={f.required}
+								/>
+							)}
+						</div>
+					))}
+					<button class="btn" type="submit">{cfSubmitLabel}</button>
+					<p class="ct__note" id="contact-note" role="status" aria-live="polite"></p>
+				</form>
+			) : (
+				<p class="ct__form reveal" style="--reveal-delay:210ms">
+					The contact form is briefly unavailable. Please email <a href={`mailto:${contactEmail}`}>{contactEmail}</a> and I will get back to you.
+				</p>
+			)}
 		</div>
 	</section>
 </Base>
@@ -460,27 +547,64 @@ const jsonLd = hasOverride
 		});
 	})();
 
-	// Contact form: on a valid submit, replace the fields with an inline
-	// confirmation. Note: this does not yet deliver the message anywhere; a
-	// sending endpoint still needs to be wired before launch.
+	// Contact form: submit to the Contact Forms plugin without a page reload, so
+	// the fields are replaced in place with the plugin's confirmation. The plugin
+	// stores the submission and sends the notification email; the form definition,
+	// fields, and success message all live in the CMS plugin, not on this page.
 	(function () {
 		var form = document.getElementById("contact-form");
 		if (!form) return;
 		var note = document.getElementById("contact-note");
+		var btn = form.querySelector("button[type=submit]");
 		form.addEventListener("submit", function (e) {
 			e.preventDefault();
 			if (!form.checkValidity()) {
 				form.reportValidity();
 				return;
 			}
-			var kids = form.children;
-			for (var i = kids.length - 1; i >= 0; i--) {
-				if (kids[i] !== note) kids[i].hidden = true;
-			}
+			if (btn) btn.disabled = true;
 			if (note) {
-				note.textContent = form.getAttribute("data-success") || "";
-				note.className = "ct__note ct__note--sent";
+				note.textContent = "Sending...";
+				note.className = "ct__note";
 			}
+			fetch(form.action, {
+				method: "POST",
+				body: new FormData(form),
+				headers: { Accept: "text/html" },
+			})
+				.then(function (res) {
+					var status = "";
+					try {
+						status = new URL(res.url).searchParams.get("cf_status") || "";
+					} catch (err) {}
+					if (status === "sent" || status === "saved") {
+						var kids = form.children;
+						for (var i = kids.length - 1; i >= 0; i--) {
+							if (kids[i] !== note) kids[i].hidden = true;
+						}
+						if (note) {
+							note.textContent = form.getAttribute("data-success") || "";
+							note.className = "ct__note ct__note--sent";
+						}
+					} else {
+						if (btn) btn.disabled = false;
+						if (note) {
+							note.textContent =
+								status === "rate_limited"
+									? "Too many attempts just now. Please wait a moment and try again."
+									: "Something went wrong sending your message. Please try again, or email me directly.";
+							note.className = "ct__note ct__note--err";
+						}
+					}
+				})
+				.catch(function () {
+					if (btn) btn.disabled = false;
+					if (note) {
+						note.textContent =
+							"Something went wrong sending your message. Please try again, or email me directly.";
+						note.className = "ct__note ct__note--err";
+					}
+				});
 		});
 	})();
 </script>
@@ -1026,6 +1150,18 @@ const jsonLd = hasOverride
 		font-size: 16px;
 		color: var(--ink);
 		font-weight: 500;
+	}
+	.ct__note--err {
+		color: var(--accent, #b4452f);
+	}
+	/* Honeypot: off-screen for people, catches bots that fill every field. */
+	.cf-hp {
+		position: absolute;
+		left: -9999px;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		margin: 0;
 	}
 
 	/* ======================================================================
