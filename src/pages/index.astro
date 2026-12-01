@@ -88,7 +88,13 @@ const contactEmail = txt(h.contact_email);
 // this page renders it from the plugin's own definition rather than hard-coding
 // the fields. Styling reuses the site's existing form classes so it looks the
 // same. Resolved in-process on the worker (no HTTP round-trip).
-const CF_PLUGIN = "emdashhq-contact-forms";
+// Registry-install id of the Contact Forms plugin (@bitdoze.com/
+// emdashhq-contact-forms). A plugin installed through the admin Registry gets
+// this runtime id, not its package name, and the public form/submit routes are
+// mounted under it. The id lives in the shared D1 database, so it is the same
+// on staging and production; it only changes if the plugin is removed and
+// reinstalled, in which case update this one constant.
+const CF_PLUGIN = "r_yk64utpm6ndn2zpp";
 const cfSubmitUrl = `/_emdash/api/plugins/${CF_PLUGIN}/submit`;
 let contactForm:
 	| {
