@@ -14,10 +14,11 @@
 	--line: #e4e0d8;
 	--accent: #1e6e6a;
 	--accent-ink: #0f4f4b;
-	/* Rule lines and button rollover. Deliberately fixed in both light and dark
-	   mode (not redefined in the dark blocks below), so the rules read the same
-	   green everywhere. */
-	--rule: #a0c433;
+	/* "What I'm good at" accent bars — green in both light and dark. */
+	--green: #a0c433;
+	/* Section/Instagram rule lines: neutral in light mode (matching --line),
+	   green in dark mode (redefined in the dark blocks below). */
+	--rule: var(--line);
 
 	/* Type */
 	--font-display: "Spectral", Georgia, "Times New Roman", serif;
@@ -47,6 +48,7 @@
 		--line: #2b2824;
 		--accent: #54bdb4;
 		--accent-ink: #8fd8d1;
+		--rule: var(--green);
 		color-scheme: dark;
 	}
 }
@@ -59,6 +61,7 @@
 	--line: #2b2824;
 	--accent: #54bdb4;
 	--accent-ink: #8fd8d1;
+	--rule: var(--green);
 	color-scheme: dark;
 }
 
@@ -138,8 +141,7 @@ a {
 	transition: opacity 0.18s ease;
 }
 .btn:hover {
-	background: var(--rule);
-	color: #1a1a18;
+	opacity: 0.88;
 }
 @media (max-width: 1023px) {
 	.btn {
