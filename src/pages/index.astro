@@ -53,6 +53,13 @@ const ccHeading = txt(h.cc_heading);
 const ccBody = paragraphs(h.cc_body);
 const ccImage = mediaUrl(h.cc_image);
 const ccImageAlt = txt(h.cc_image?.alt);
+// Resize and auto-convert images (WebP/AVIF) through Cloudflare Image
+// Transformations. A same-origin path goes through /cdn-cgi/image; anything
+// else (empty, already transformed, or an external URL) passes through.
+const cfImg = (path: string, width: number, quality = 80): string =>
+	typeof path === "string" && path.startsWith("/") && !path.startsWith("/cdn-cgi/")
+		? `/cdn-cgi/image/width=${width},quality=${quality},format=auto${path}`
+		: path;
 const ccButtonLabel = txt(h.cc_button_label);
 const ccButtonUrl = txt(h.cc_button_url);
 
@@ -272,7 +279,7 @@ const jsonLd = hasOverride
 	description={metaDescription}
 	keywords={keywords}
 	ogImage={ogImage}
-	preloadImage={ccImage}
+	preloadImage={cfImg(ccImage, 900)}
 	canonical={canonical}
 	jsonLd={jsonLd}
 	gaId={gaId}
@@ -294,7 +301,7 @@ const jsonLd = hasOverride
 						ccImage && (
 							<img
 								class="cc__img"
-								src={ccImage}
+								src={cfImg(ccImage, 900)}
 								alt={ccImageAlt}
 								loading="eager"
 								fetchpriority="high"
@@ -344,7 +351,7 @@ const jsonLd = hasOverride
 						reelPoster && (
 							<img
 								class="reel__poster"
-								src={reelPoster}
+								src={cfImg(reelPoster, 900)}
 								alt={reelAlt}
 								width="1280"
 								height="720"
@@ -380,7 +387,7 @@ const jsonLd = hasOverride
 								loop
 								playsinline
 								preload="metadata"
-								poster={f.poster}
+								poster={cfImg(f.poster, 640)}
 								aria-label={f.caption}
 							>
 								<source src={f.video} type="video/mp4" />
