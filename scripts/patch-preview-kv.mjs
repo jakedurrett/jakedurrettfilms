@@ -1,18 +1,26 @@
-// Patch the adapter-generated wrangler config so preview (branch) deployments
-// bind the SESSION KV namespace with an explicit id.
+// Mirror the production bindings into the adapter-generated `previews` config
+// so preview (branch) deployments can actually serve the site.
 //
 // Why this exists:
-// @astrojs/cloudflare auto-configures a KV binding named SESSION for Astro
-// sessions and relies on Wrangler auto-provisioning the namespace at deploy
-// time. That provisioning happens for production `wrangler deploy`, but not on
-// the preview deployment path. The adapter also writes a separate `previews`
-// block into dist/server/wrangler.json with SESSION listed by binding name
-// only (no id), so preview deploys fail with:
-//   binding SESSION of type kv_namespace must have a namespace_id specified [10021]
+// @astrojs/cloudflare auto-configures bindings (SESSION KV, and via the
+// adapter the Worker also uses DB (D1), MEDIA (R2), IMAGES, and the EmDash
+// Durable Object) and relies on Wrangler auto-provisioning at deploy time.
+// That provisioning runs for production `wrangler deploy`, but the preview
+// deployment path writes a separate `previews` block into
+// dist/server/wrangler.json that only lists SESSION (by name, no id) and
+// IMAGES. As a result preview deploys either fail with
+//   binding SESSION ... must have a namespace_id specified [10021]
+// or deploy without DB/MEDIA, so EmDash cannot read its database and every
+// route returns 404.
 //
 // Wrangler deploys via the redirect in .wrangler/deploy/config.json, which
-// points at dist/server/wrangler.json, so patching that file is sufficient for
-// every deploy command (wrangler preview, versions upload, deploy).
+// points at dist/server/wrangler.json, so patching that file is sufficient
+// for every deploy command (wrangler preview, versions upload, deploy).
+//
+// We copy the top-level binding definitions (which carry the real ids from
+// wrangler.jsonc) into the `previews` block. For this personal pilot the
+// preview reuses the same D1 database, R2 bucket, and session KV namespace as
+// production, which is fine.
 
 import { readFileSync, writeFileSync } from "node:fs";
 
@@ -28,30 +36,26 @@ try {
 	process.exit(0);
 }
 
-const topLevelSession = (config.kv_namespaces || []).find(
-	(ns) => ns.binding === "SESSION",
-);
-const previewNamespaces = config.previews?.kv_namespaces;
+config.previews = config.previews || {};
 
-if (topLevelSession?.id && Array.isArray(previewNamespaces)) {
-	let patched = false;
-	for (const ns of previewNamespaces) {
-		if (ns.binding === "SESSION" && !ns.id) {
-			ns.id = topLevelSession.id;
-			ns.preview_id = topLevelSession.preview_id || topLevelSession.id;
-			patched = true;
-		}
+// Binding types to mirror from the top-level config into the previews block.
+const bindingKeys = [
+	"kv_namespaces",
+	"d1_databases",
+	"r2_buckets",
+	"durable_objects",
+	"images",
+];
+
+const mirrored = [];
+for (const key of bindingKeys) {
+	if (config[key] !== undefined) {
+		config.previews[key] = config[key];
+		mirrored.push(key);
 	}
-	if (patched) {
-		writeFileSync(configPath, JSON.stringify(config));
-		console.log(
-			"[patch-preview-kv] Added SESSION namespace id to the previews config for preview deployments.",
-		);
-	} else {
-		console.log("[patch-preview-kv] SESSION previews binding already has an id.");
-	}
-} else {
-	console.log(
-		"[patch-preview-kv] Nothing to patch (no top-level SESSION id or no previews block).",
-	);
 }
+
+writeFileSync(configPath, JSON.stringify(config));
+console.log(
+	`[patch-preview-kv] Mirrored production bindings into previews config: ${mirrored.join(", ")}.`,
+);
