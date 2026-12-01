@@ -230,7 +230,7 @@ const jsonLd = hasOverride
 	{/* ===== Current Creative ===== */}
 	<section class="cc" aria-labelledby="cc-heading">
 		<div class="wrap ruled cc__grid">
-			<div class="cc__media reveal reveal--slow">
+			<div class="cc__media cc__reveal">
 				<div class="cc__frame">
 					{
 						ccImage && (
@@ -485,6 +485,47 @@ const jsonLd = hasOverride
 	})();
 </script>
 
+<script is:inline>
+	(function () {
+		var el = document.querySelector(".cc__reveal");
+		if (!el) return;
+		var reduce =
+			window.matchMedia &&
+			window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		if (!("IntersectionObserver" in window) || reduce) {
+			el.classList.add("is-visible");
+			return;
+		}
+		var img = el.querySelector(".cc__img");
+		function whenPainted() {
+			if (!img) return Promise.resolve();
+			function decode() {
+				return img.decode ? img.decode().catch(function () {}) : Promise.resolve();
+			}
+			if (img.complete && img.naturalWidth > 0) return decode();
+			return new Promise(function (resolve) {
+				img.addEventListener("load", function () {
+					decode().then(resolve);
+				});
+				img.addEventListener("error", resolve);
+			});
+		}
+		var io = new IntersectionObserver(
+			function (entries) {
+				entries.forEach(function (e) {
+					if (!e.isIntersecting) return;
+					io.unobserve(e.target);
+					whenPainted().then(function () {
+						el.classList.add("is-visible");
+					});
+				});
+			},
+			{ threshold: 0.12, rootMargin: "0px 0px -6% 0px" }
+		);
+		io.observe(el);
+	})();
+</script>
+
 <style>
 	/* ======================================================================
 	   DESKTOP (base) — matches Figma board "Jake Durrett — Home" (1440)
@@ -548,6 +589,22 @@ const jsonLd = hasOverride
 		aspect-ratio: 542 / 678;
 		border-radius: 3px;
 		overflow: hidden;
+		background: var(--line);
+	}
+	/* The portrait reveals only once its image has fully decoded, so the fade
+	   always starts from zero rather than the picture popping in part-way
+	   through. The gating is handled by the inline script near the page end. */
+	@media (prefers-reduced-motion: no-preference) {
+		:global(.js) .cc__reveal {
+			opacity: 0;
+			transform: translateY(26px);
+			transition: opacity 2s cubic-bezier(0.16, 0.8, 0.3, 1),
+				transform 2s cubic-bezier(0.16, 0.8, 0.3, 1);
+		}
+		:global(.js) .cc__reveal.is-visible {
+			opacity: 1;
+			transform: none;
+		}
 	}
 	.cc__frame picture {
 		display: block;
