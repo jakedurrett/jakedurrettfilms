@@ -272,6 +272,7 @@ const jsonLd = hasOverride
 	description={metaDescription}
 	keywords={keywords}
 	ogImage={ogImage}
+	preloadImage={ccImage}
 	canonical={canonical}
 	jsonLd={jsonLd}
 	gaId={gaId}
@@ -287,7 +288,7 @@ const jsonLd = hasOverride
 	{/* ===== Current Creative ===== */}
 	<section class="cc" aria-labelledby="cc-heading">
 		<div class="wrap ruled cc__grid">
-			<div class="cc__media cc__reveal">
+			<div class="cc__media">
 				<div class="cc__frame">
 					{
 						ccImage && (
