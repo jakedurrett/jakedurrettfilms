@@ -73,7 +73,9 @@ const pageCtx = createPublicPageContext({
 	seo: noindex ? { robots: "noindex, nofollow" } : undefined,
 });
 
-const faviconHref = settings.favicon?.url ?? "/favicon.ico";
+// Favicon comes only from the CMS (Settings -> Favicon), rendered below; there
+// is no static fallback icon.
+const faviconUrl = settings.favicon?.url ?? "";
 const jsonLdString = jsonLd ? JSON.stringify(jsonLd) : null;
 const year = new Date().getFullYear();
 // Footer line comes from the CMS (passed in). A {year} token resolves to the
@@ -117,10 +119,8 @@ const nav = ["linkedin", "instagram", "youtube", "twitter", "facebook", "github"
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>{fullTitle}</title>
 			{keywords && <meta name="keywords" content={keywords} />}
-		<link rel="icon" href={faviconHref} sizes="any" />
-		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-		<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		{faviconUrl && <link rel="icon" href={faviconUrl} />}
+		{faviconUrl && <link rel="apple-touch-icon" href={faviconUrl} />}
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link
