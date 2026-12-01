@@ -27,6 +27,7 @@
 			"labelSingular": "Home",
 			"supports": ["seo", "revisions"],
 			"fields": [
+				{ "slug": "page_title", "label": "Page title", "type": "string" },
 				{ "slug": "hero_heading", "label": "Hero — heading", "type": "text", "required": true },
 
 				{ "slug": "cc_heading", "label": "Current Creative — heading", "type": "text" },

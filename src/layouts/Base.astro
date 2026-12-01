@@ -8,6 +8,9 @@ import "../styles/theme.css";
 interface Props {
 	title: string;
 	pageTitle?: string | null;
+	// When true, `title` is used verbatim as the <title> and the site name is
+	// not appended (for a page that supplies its own complete title).
+	exactTitle?: boolean;
 	description?: string | null;
 	image?: string | null;
 	ogImage?: string | null;
@@ -22,6 +25,7 @@ interface Props {
 const {
 	title,
 	pageTitle,
+	exactTitle,
 	description,
 	image,
 	ogImage,
@@ -42,7 +46,8 @@ const settings = settingsResult.data;
 const { siteTitle, siteTagline } = resolveStarterSiteIdentity(settings);
 const titleIncludesSiteName =
 	title === siteTitle || title.endsWith(` | ${siteTitle}`);
-const fullTitle = titleIncludesSiteName ? title : `${title} | ${siteTitle}`;
+const fullTitle =
+	exactTitle || titleIncludesSiteName ? title : `${title} | ${siteTitle}`;
 const pageDescription = description ?? siteTagline;
 const socialImage = ogImage ?? image ?? null;
 const siteUrl = settings.url ? settings.url.replace(/\/$/, "") : Astro.url.origin;

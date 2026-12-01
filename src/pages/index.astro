@@ -122,6 +122,9 @@ const gaId = str(h.analytics_id);
 const canonical = str(h?.seo?.canonical, siteUrl + "/");
 const noindex = h?.seo?.noIndex === true;
 const jobTitle = str(h.schema_job_title, D.jobTitle);
+// Browser/search-result <title>. Editable in the CMS ("Page title"); defaults
+// to the name and job title so it is correct even when the field is blank.
+const pageTitle = str(h.page_title, `${siteTitle} | ${jobTitle}`);
 const ogImagePath =
 	h?.seo?.image?.src ||
 	settings.seo?.defaultOgImage?.url ||
@@ -177,7 +180,8 @@ const jsonLd = hasOverride
 ---
 
 <Base
-	title={siteTitle}
+	title={pageTitle}
+	exactTitle
 	description={metaDescription}
 	keywords={keywords}
 	ogImage={ogImage}
