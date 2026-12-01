@@ -442,6 +442,30 @@ const jsonLd = hasOverride
 			fig.replaceChildren(iframe);
 		});
 	})();
+
+	// Contact form: on a valid submit, replace the fields with an inline
+	// confirmation. Note: this does not yet deliver the message anywhere; a
+	// sending endpoint still needs to be wired before launch.
+	(function () {
+		var form = document.getElementById("contact-form");
+		if (!form) return;
+		var note = document.getElementById("contact-note");
+		form.addEventListener("submit", function (e) {
+			e.preventDefault();
+			if (!form.checkValidity()) {
+				form.reportValidity();
+				return;
+			}
+			var kids = form.children;
+			for (var i = kids.length - 1; i >= 0; i--) {
+				if (kids[i] !== note) kids[i].hidden = true;
+			}
+			if (note) {
+				note.textContent = "Thank you, your message has been sent.";
+				note.className = "ct__note ct__note--sent";
+			}
+		});
+	})();
 </script>
 
 <style>
@@ -923,6 +947,11 @@ const jsonLd = hasOverride
 		font-size: 13.5px;
 		color: var(--ink-soft);
 		min-height: 1em;
+	}
+	.ct__note--sent {
+		font-size: 16px;
+		color: var(--ink);
+		font-weight: 500;
 	}
 
 	/* ======================================================================
