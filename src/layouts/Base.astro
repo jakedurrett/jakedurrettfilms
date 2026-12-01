@@ -11,7 +11,6 @@ interface Props {
 	description?: string | null;
 	image?: string | null;
 	canonical?: string | null;
-	/** Pass content reference for plugin page contributions on content pages */
 	content?: { collection: string; id: string; slug?: string | null };
 }
 
@@ -59,14 +58,10 @@ const nav = [
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>{fullTitle}</title>
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
-		<link
-			rel="preconnect"
-			href="https://fonts.gstatic.com"
-			crossorigin
-		/>
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link
 			rel="stylesheet"
-			href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+			href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;800&family=Spectral:wght@400;500&display=swap"
 		/>
 		<script is:inline>
 			(function () {
@@ -91,11 +86,7 @@ const nav = [
 				<nav class="site-nav" aria-label="Primary">
 					{
 						nav.map((item) => (
-							<a
-								href={item.url}
-								target="_blank"
-								rel="noopener noreferrer"
-							>
+							<a href={item.url} target="_blank" rel="noopener noreferrer">
 								{item.label}
 							</a>
 						))
@@ -109,8 +100,6 @@ const nav = [
 					>
 						<svg
 							class="theme-toggle__icon theme-toggle__icon--moon"
-							width="20"
-							height="20"
 							viewBox="0 0 24 24"
 							fill="none"
 							stroke="currentColor"
@@ -119,13 +108,10 @@ const nav = [
 							stroke-linejoin="round"
 							aria-hidden="true"
 						>
-							<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"
-							></path>
+							<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
 						</svg>
 						<svg
 							class="theme-toggle__icon theme-toggle__icon--sun"
-							width="20"
-							height="20"
 							viewBox="0 0 24 24"
 							fill="none"
 							stroke="currentColor"
@@ -181,10 +167,9 @@ const nav = [
 				position: absolute;
 				left: -9999px;
 				top: 0;
-				background: var(--accent);
-				color: #fff;
+				background: var(--ink);
+				color: var(--paper);
 				padding: 0.6rem 1rem;
-				border-radius: 0 0 var(--radius-sm) 0;
 				z-index: 100;
 				text-decoration: none;
 			}
@@ -192,40 +177,36 @@ const nav = [
 				left: 0;
 			}
 
-			.site-header {
-				position: sticky;
-				top: 0;
-				z-index: 50;
-				background: color-mix(in srgb, var(--paper) 88%, transparent);
-				backdrop-filter: saturate(140%) blur(10px);
-				border-bottom: 1px solid var(--line);
-			}
+			/* ===== Header (static, no rule above or below — matches Figma) ===== */
 			.site-header__inner {
 				display: flex;
 				align-items: center;
 				justify-content: space-between;
 				gap: 1rem;
-				min-height: 68px;
+				padding-block: 26px 22px;
 			}
 			.wordmark {
 				font-family: var(--font-body);
-				font-weight: 700;
-				letter-spacing: 0.12em;
-				font-size: var(--step--1);
+				font-weight: 800;
+				letter-spacing: 0.36px;
+				font-size: 18px;
+				line-height: normal;
 				text-transform: uppercase;
 				text-decoration: none;
 				color: var(--ink);
+				white-space: nowrap;
 			}
 			.site-nav {
 				display: flex;
 				align-items: center;
-				gap: clamp(0.9rem, 2.5vw, 1.75rem);
+				gap: 20px;
 			}
 			.site-nav a {
-				font-size: var(--step--1);
-				font-weight: 500;
+				font-size: 15px;
+				font-weight: 400;
 				text-decoration: none;
 				color: var(--ink-soft);
+				white-space: nowrap;
 				transition: color 0.18s ease;
 			}
 			.site-nav a:hover {
@@ -235,26 +216,26 @@ const nav = [
 				display: inline-flex;
 				align-items: center;
 				justify-content: center;
-				width: 38px;
-				height: 38px;
+				width: 36px;
+				height: 36px;
 				padding: 0;
-				border-radius: 999px;
+				border-radius: 18px;
 				border: 1px solid var(--line);
 				background: transparent;
 				color: var(--ink-soft);
 				cursor: pointer;
-				transition: color 0.18s ease, border-color 0.18s ease,
-					background 0.18s ease;
+				transition: color 0.18s ease, border-color 0.18s ease;
 			}
 			.theme-toggle:hover {
 				color: var(--ink);
 				border-color: var(--ink-soft);
 			}
+			.theme-toggle__icon {
+				width: 16px;
+				height: 16px;
+			}
 			.theme-toggle__icon--sun {
 				display: none;
-			}
-			.theme-toggle__icon--moon {
-				display: block;
 			}
 			:root[data-theme="dark"] .theme-toggle__icon--sun {
 				display: block;
@@ -271,15 +252,53 @@ const nav = [
 				}
 			}
 
-			.site-footer {
-				border-top: 1px solid var(--line);
-				padding-block: 2.5rem;
-				color: var(--ink-soft);
-				font-size: var(--step--1);
-			}
+			/* ===== Footer ===== */
 			.site-footer__inner {
-				display: flex;
-				justify-content: center;
+				border-top: 1px solid var(--line);
+				padding-block: 40px;
+				color: var(--ink-soft);
+				font-size: 14px;
+			}
+
+			/* Tablet */
+			@media (max-width: 1023px) {
+				.site-header__inner {
+					padding-block: 24px 20px;
+				}
+				.wordmark {
+					font-size: 17px;
+					letter-spacing: 0.34px;
+				}
+				.theme-toggle {
+					width: 34px;
+					height: 34px;
+					border-radius: 17px;
+				}
+				.site-footer__inner {
+					padding-block: 32px;
+				}
+			}
+
+			/* Mobile */
+			@media (max-width: 639px) {
+				.wordmark {
+					font-size: 16px;
+					letter-spacing: 0.32px;
+				}
+				.site-nav {
+					gap: 12px;
+				}
+				.site-nav a {
+					font-size: 13px;
+				}
+				.theme-toggle {
+					width: 32px;
+					height: 32px;
+					border-radius: 16px;
+				}
+				.site-footer__inner {
+					font-size: 13px;
+				}
 			}
 		</style>
 	</body>

@@ -27,16 +27,18 @@ const strengths = [
 ];
 
 const films = [
-	{ caption: "Northern Michigan" },
-	{ caption: "Sierra Foothills" },
-	{ caption: "Joshua Tree" },
-	{ caption: "Milky Way" },
+	{ caption: "Northern Michigan", video: "/assets/video/grayling.mp4", poster: "/assets/img/films/northern-michigan.webp" },
+	{ caption: "Sierra Foothills", video: "/assets/video/murphys.mp4", poster: "/assets/img/films/sierra-foothills.webp" },
+	{ caption: "Joshua Tree", video: "/assets/video/joshuatree.mp4", poster: "/assets/img/films/joshua-tree.webp" },
+	{ caption: "Milky Way", video: "/assets/video/meteor.mp4", poster: "/assets/img/films/milky-way.webp" },
 ];
+
+const igImages = Array.from({ length: 8 }, (_, i) => `/assets/img/ig/ig${i + 1}.webp`);
 ---
 
 <Base title={siteTitle} description={siteTagline}>
 	{/* ===== Hero ===== */}
-	<section class="section hero">
+	<section class="hero">
 		<div class="wrap">
 			<h1 class="hero__title">
 				Hi, I&rsquo;m Jake Durrett, a creative director and brand strategist
@@ -46,15 +48,29 @@ const films = [
 	</section>
 
 	{/* ===== Current Creative ===== */}
-	<section class="section cc" aria-labelledby="cc-heading">
-		<div class="wrap cc__grid">
+	<section class="cc" aria-labelledby="cc-heading">
+		<div class="wrap ruled cc__grid">
+			<div class="cc__media">
+				<picture>
+					<source srcset="/assets/img/jake-portrait.webp" type="image/webp" />
+					<img
+						class="cc__img"
+						src="/assets/img/jake-portrait.jpg"
+						alt="Jake Durrett"
+						width="1000"
+						height="1421"
+						loading="lazy"
+						decoding="async"
+					/>
+				</picture>
+			</div>
 			<div class="cc__text">
 				<h2 id="cc-heading" class="cc__heading">
 					After almost two decades in the agency world building brands for
 					everyone from technology firms to global financial institutions, I
 					founded Current Creative Company.
 				</h2>
-				<p class="measure">
+				<p class="cc__body">
 					Current Creative is a strategic branding and design studio for
 					mission-driven institutions, the museums, schools, libraries,
 					nonprofits, and founders building things that matter. It pairs brand
@@ -65,49 +81,31 @@ const films = [
 					rather than automation. Current Creative runs on the same systems it
 					builds, which is the clearest proof they work.
 				</p>
-				<p class="measure cc__cta-copy">
+				<p class="cc__body">
 					If you have a brand that needs real strategy and a team that can build
 					it, that is where we should talk.
 				</p>
 				<a
-					class="btn"
+					class="btn cc__btn"
 					href="https://currentcreativecompany.com"
 					target="_blank"
 					rel="noopener noreferrer">Visit Current Creative Company</a
 				>
 			</div>
-			<div class="cc__portrait">
-				<picture>
-					<source
-						srcset="/assets/img/jake-portrait.webp"
-						type="image/webp"
-					/>
-					<img
-						class="cc__portrait-img"
-						src="/assets/img/jake-portrait.jpg"
-						alt="Jake Durrett"
-						width="1000"
-						height="1421"
-						loading="lazy"
-						decoding="async"
-					/>
-				</picture>
-			</div>
 		</div>
 	</section>
 
 	{/* ===== What I'm good at ===== */}
-	<section class="section strengths" aria-labelledby="strengths-heading">
-		<div class="wrap">
-			<h2 id="strengths-heading" class="strengths__heading">
-				What I&rsquo;m good at
-			</h2>
-			<ul class="strengths__list">
+	<section class="str" aria-labelledby="str-heading">
+		<div class="wrap ruled">
+			<h2 id="str-heading" class="str__heading">What I&rsquo;m good at</h2>
+			<ul class="str__grid">
 				{
 					strengths.map((s) => (
-						<li class="strength">
-							<h3 class="strength__title">{s.title}</h3>
-							<p class="strength__body">{s.body}</p>
+						<li class="str__item">
+							<span class="str__bar" aria-hidden="true" />
+							<h3 class="str__title">{s.title}</h3>
+							<p class="str__body">{s.body}</p>
 						</li>
 					))
 				}
@@ -116,16 +114,12 @@ const films = [
 	</section>
 
 	{/* ===== Reel ===== */}
-	<section class="section reel" aria-labelledby="reel-heading">
-		<div class="wrap">
-			<h2 id="reel-heading" class="visually-hidden">Reel</h2>
+	<section class="reel">
+		<div class="wrap reel__wrap">
 			<figure class="reel__frame" id="reel" data-video="fDuX0oy5fVE">
-				<button class="reel__play-wrap" type="button" aria-label="Play reel">
+				<button class="reel__btn" type="button" aria-label="Play reel">
 					<picture>
-						<source
-							srcset="/assets/img/reel-poster.webp"
-							type="image/webp"
-						/>
+						<source srcset="/assets/img/reel-poster.webp" type="image/webp" />
 						<img
 							class="reel__poster"
 							src="/assets/img/reel-poster.jpg"
@@ -137,13 +131,7 @@ const films = [
 						/>
 					</picture>
 					<span class="reel__play" aria-hidden="true">
-						<svg
-							width="34"
-							height="34"
-							viewBox="0 0 24 24"
-							fill="currentColor"
-							aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg
-						>
+						<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg>
 					</span>
 				</button>
 			</figure>
@@ -151,14 +139,14 @@ const films = [
 	</section>
 
 	{/* ===== Outside the studio ===== */}
-	<section class="section outside" aria-labelledby="outside-heading">
-		<div class="wrap">
-			<div class="outside__intro">
-				<h2 id="outside-heading" class="outside__heading measure">
+	<section class="out" aria-labelledby="out-heading">
+		<div class="wrap ruled out__stack">
+			<div class="out__intro">
+				<h2 id="out-heading" class="out__heading">
 					Outside the studio, I enjoy exploring the world with my wife and two
 					young daughters and capturing it along the way.
 				</h2>
-				<p class="measure">
+				<p class="out__body">
 					I spent years as a producer and cinematographer, and I&rsquo;ve never
 					put the camera down. On days off, you&rsquo;ll find me mostly shooting
 					timelapses, long exposures, and whatever I find when I travel. I post
@@ -170,60 +158,65 @@ const films = [
 				{
 					films.map((f) => (
 						<li class="film">
-							<div class="media-placeholder media-placeholder--film">
-								<span>{f.caption}</span>
-							</div>
+							<video
+								class="film__media"
+								autoplay
+								muted
+								loop
+								playsinline
+								preload="metadata"
+								poster={f.poster}
+							>
+								<source src={f.video} type="video/mp4" />
+							</video>
 							<figcaption class="film__caption">{f.caption}</figcaption>
 						</li>
 					))
 				}
 			</ul>
 
-			<div class="ig">
-				<p class="eyebrow">From Instagram</p>
+			<div class="ig-bar">
+				<span class="ig-bar__label">From Instagram</span>
 				<a
-					class="ig__handle"
+					class="ig-bar__handle"
 					href="https://www.instagram.com/jakedurrettfilms"
 					target="_blank"
 					rel="noopener noreferrer">@jakedurrettfilms</a
 				>
-				<ul class="ig__feed" aria-label="Recent Instagram posts">
+			</div>
+
+			<div class="ig-feed" aria-label="Recent Instagram posts">
+				<div class="ig-feed__track">
 					{
-						Array.from({ length: 8 }).map(() => (
-							<li class="ig__cell">
-								<div class="media-placeholder media-placeholder--ig" />
-							</li>
+						igImages.map((src) => (
+							<div class="ig-cell">
+								<img src={src} alt="" loading="lazy" decoding="async" />
+							</div>
 						))
 					}
-				</ul>
+				</div>
 			</div>
 		</div>
 	</section>
 
 	{/* ===== Contact ===== */}
-	<section class="section contact" aria-labelledby="contact-heading">
-		<div class="wrap contact__grid">
-			<div class="contact__intro">
-				<h2 id="contact-heading" class="contact__heading">Get in touch</h2>
-				<p class="lede">Let&rsquo;s talk about what you&rsquo;re making.</p>
-				<dl class="contact__details">
-					<div>
-						<dt>Call or text</dt>
-						<dd><a class="textlink" href="tel:+14154126424">415-412-6424</a></dd>
-					</div>
-					<div>
-						<dt>Email</dt>
-						<dd>
-							<a class="textlink" href="mailto:jake@jakedurrett.com"
-								>jake@jakedurrett.com</a
-							>
-						</dd>
-					</div>
-				</dl>
+	<section class="ct" aria-labelledby="ct-heading">
+		<div class="wrap ruled ct__grid">
+			<div class="ct__info">
+				<h2 id="ct-heading" class="ct__heading">Get in touch</h2>
+				<div class="ct__details">
+					<p class="ct__lead">Let&rsquo;s talk about what you&rsquo;re making.</p>
+					<p class="ct__line">
+						Call or text <a href="tel:+14154126424">415-412-6424</a>
+					</p>
+					<p class="ct__line">
+						Email <a href="mailto:jake@jakedurrett.com">jake@jakedurrett.com</a>
+					</p>
+				</div>
 			</div>
 
-			<form class="contact__form" id="contact-form" novalidate>
-				<div class="field-row">
+			<form class="ct__form" id="contact-form" novalidate>
+				<div class="ct__row">
 					<div class="field">
 						<label for="first-name">First name</label>
 						<input id="first-name" name="first_name" type="text" autocomplete="given-name" required />
@@ -239,10 +232,10 @@ const films = [
 				</div>
 				<div class="field">
 					<label for="message">Message</label>
-					<textarea id="message" name="message" rows="5" required></textarea>
+					<textarea id="message" name="message" required></textarea>
 				</div>
 				<button class="btn" type="submit">Send message</button>
-				<p class="contact__note" id="contact-note" role="status" aria-live="polite"></p>
+				<p class="ct__note" id="contact-note" role="status" aria-live="polite"></p>
 			</form>
 		</div>
 	</section>
@@ -252,189 +245,194 @@ const films = [
 	(function () {
 		var fig = document.getElementById("reel");
 		if (!fig) return;
-		var btn = fig.querySelector(".reel__play-wrap");
+		var btn = fig.querySelector(".reel__btn");
 		if (!btn) return;
 		btn.addEventListener("click", function () {
 			var id = fig.getAttribute("data-video");
 			if (!id) return;
-			var embed = document.createElement("div");
-			embed.className = "reel__embed";
 			var iframe = document.createElement("iframe");
+			iframe.className = "reel__embed";
 			iframe.src =
 				"https://www.youtube-nocookie.com/embed/" +
 				id +
 				"?autoplay=1&rel=0&playsinline=1&modestbranding=1";
 			iframe.title = "Jake Durrett reel";
-			iframe.allow =
-				"autoplay; encrypted-media; picture-in-picture; fullscreen";
+			iframe.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
 			iframe.setAttribute("allowfullscreen", "");
-			embed.appendChild(iframe);
-			fig.replaceChildren(embed);
+			fig.replaceChildren(iframe);
 		});
 	})();
 </script>
 
 <style>
-	.visually-hidden {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		margin: -1px;
-		padding: 0;
-		overflow: hidden;
-		clip: rect(0 0 0 0);
-		white-space: nowrap;
-		border: 0;
+	/* ======================================================================
+	   DESKTOP (base) — matches Figma board "Jake Durrett — Home" (1440)
+	   Container content width = 1140.
+	   ====================================================================== */
+
+	.ruled {
+		border-top: 1px solid var(--line);
 	}
 
-	/* ===== Media placeholders (temporary — real assets drop in next) ===== */
-	.media-placeholder {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		background: var(--surface);
-		border: 1px dashed color-mix(in srgb, var(--ink-soft) 40%, transparent);
-		border-radius: var(--radius);
-		color: var(--ink-soft);
-		font-size: var(--step--1);
-		letter-spacing: 0.02em;
-		width: 100%;
-	}
-	.media-placeholder--portrait {
-		aspect-ratio: 4 / 5;
-	}
-	.media-placeholder--reel {
-		aspect-ratio: 16 / 9;
-		border-radius: var(--radius-lg);
-	}
-	.media-placeholder--film {
-		aspect-ratio: 4 / 3;
-	}
-	.media-placeholder--ig {
-		aspect-ratio: 1 / 1;
-		border-radius: var(--radius-sm);
-	}
-
-	/* ===== Hero ===== */
-	.hero {
-		padding-block: clamp(4rem, 9vw, 8rem) clamp(3rem, 6vw, 5rem);
+	/* ----- Hero ----- */
+	.hero .wrap {
+		padding-block: 78px 58px;
 	}
 	.hero__title {
-		font-size: var(--step-4);
+		font-family: var(--font-display);
 		font-weight: 400;
-		max-width: 20ch;
+		font-size: 59px;
+		line-height: 1.04;
+		letter-spacing: -1.18px;
+		color: var(--ink);
+		max-width: 840px;
 	}
 
-	/* ===== Current Creative ===== */
+	/* ----- Current Creative ----- */
 	.cc__grid {
-		display: grid;
-		grid-template-columns: 1.5fr 1fr;
-		gap: clamp(2rem, 5vw, 4.5rem);
-		align-items: start;
+		padding-block: 64px;
+		display: flex;
+		gap: 56px;
+		align-items: flex-start;
+	}
+	.cc__media {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+	.cc__media picture {
+		display: block;
+	}
+	.cc__img {
+		width: 100%;
+		aspect-ratio: 542 / 678;
+		object-fit: cover;
+		border-radius: 3px;
+	}
+	.cc__text {
+		flex: 1 1 0;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 18px;
+		align-items: flex-start;
 	}
 	.cc__heading {
-		font-size: var(--step-2);
-		font-weight: 500;
-		margin-bottom: 1.5rem;
-	}
-	.cc__text p + p {
-		margin-top: 1.25rem;
-	}
-	.cc__cta-copy {
+		font-family: var(--font-display);
+		font-weight: 400;
+		font-size: 40px;
+		line-height: 1.08;
+		letter-spacing: -0.8px;
 		color: var(--ink);
-		font-weight: 500;
 	}
-	.cc__text .btn {
-		margin-top: 1.75rem;
+	.cc__body {
+		font-size: 18px;
+		line-height: 1.5;
+		color: var(--ink-soft);
 	}
-	.cc__portrait {
-		position: sticky;
-		top: 90px;
+	.cc__btn {
+		margin-top: 4px;
 	}
 
-	/* ===== Strengths ===== */
-	.strengths__heading {
-		font-size: var(--step-3);
-		margin-bottom: clamp(2rem, 4vw, 3rem);
+	/* ----- What I'm good at ----- */
+	.str .wrap {
+		padding-block: 64px;
 	}
-	.strengths__list {
+	.str__heading {
+		font-family: var(--font-display);
+		font-weight: 400;
+		font-size: 40px;
+		line-height: 1.08;
+		letter-spacing: -0.8px;
+		color: var(--ink);
+	}
+	.str__grid {
 		list-style: none;
-		margin: 0;
+		margin: 28px 0 0;
 		padding: 0;
 		display: grid;
 		grid-template-columns: repeat(2, 1fr);
-		gap: clamp(1.75rem, 3.5vw, 3rem);
+		column-gap: 56px;
+		row-gap: 26px;
 	}
-	.strength {
-		padding-left: 1.25rem;
-		border-left: 3px solid var(--accent);
+	.str__item {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		padding-top: 4px;
 	}
-	.strength__title {
+	.str__bar {
+		width: 28px;
+		height: 3px;
+		border-radius: 2px;
+		background: var(--accent);
+	}
+	.str__title {
 		font-family: var(--font-body);
-		font-size: var(--step-1);
-		font-weight: 700;
-		letter-spacing: -0.005em;
-		margin-bottom: 0.6rem;
+		font-weight: 600;
+		font-size: 17px;
+		line-height: normal;
+		color: var(--ink);
 	}
-	.strength__body {
+	.str__body {
+		font-size: 15px;
+		line-height: 1.48;
 		color: var(--ink-soft);
-		font-size: var(--step-0);
 	}
 
-	/* ===== Reel ===== */
+	/* ----- Reel ----- */
+	.reel__wrap {
+		padding-block: 0 84px;
+	}
 	.reel__frame {
 		position: relative;
 		margin: 0;
-	}
-	.reel__play-wrap {
-		display: block;
 		width: 100%;
+		aspect-ratio: 16 / 9;
+		border-radius: 3px;
+		overflow: hidden;
+	}
+	.reel__btn {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
 		padding: 0;
 		border: 0;
 		background: none;
 		cursor: pointer;
-		position: relative;
-		border-radius: var(--radius-lg);
-		overflow: hidden;
 	}
 	.reel__poster {
-		display: block;
 		width: 100%;
-		height: auto;
+		height: 100%;
+		object-fit: cover;
 	}
 	.reel__play {
 		position: absolute;
 		inset: 0;
 		margin: auto;
-		width: 86px;
-		height: 86px;
+		width: 84px;
+		height: 84px;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		border-radius: 999px;
-		background: color-mix(in srgb, var(--paper) 80%, transparent);
-		color: var(--accent-ink);
-		backdrop-filter: blur(4px);
-		box-shadow: 0 8px 30px rgba(0, 0, 0, 0.22);
+		border-radius: 50%;
+		background: color-mix(in srgb, var(--paper) 82%, transparent);
+		color: var(--ink);
+		backdrop-filter: blur(3px);
 		transition: transform 0.18s ease, background 0.18s ease;
 		pointer-events: none;
 	}
-	.reel__play-wrap:hover .reel__play,
-	.reel__play-wrap:focus-visible .reel__play {
-		transform: scale(1.06);
+	.reel__btn:hover .reel__play,
+	.reel__btn:focus-visible .reel__play {
+		transform: scale(1.05);
 		background: var(--paper);
 	}
 	.reel__play svg {
-		margin-left: 4px;
+		width: 30px;
+		height: 30px;
+		margin-left: 3px;
 	}
 	.reel__embed {
-		position: relative;
-		aspect-ratio: 16 / 9;
-		border-radius: var(--radius-lg);
-		overflow: hidden;
-		background: #000;
-	}
-	.reel__embed iframe {
 		position: absolute;
 		inset: 0;
 		width: 100%;
@@ -442,156 +440,439 @@ const films = [
 		border: 0;
 	}
 
-	/* ===== Outside the studio ===== */
-	.outside__intro {
-		margin-bottom: clamp(2.5rem, 5vw, 4rem);
+	/* ----- Outside the studio ----- */
+	.out__stack {
+		padding-block: 64px;
+		display: flex;
+		flex-direction: column;
+		gap: 30px;
 	}
-	.outside__heading {
-		font-size: var(--step-2);
-		margin-bottom: 1.25rem;
+	.out__intro {
+		display: flex;
+		flex-direction: column;
+		gap: 18px;
 	}
-	.outside__intro p {
+	.out__heading {
+		font-family: var(--font-display);
+		font-weight: 400;
+		font-size: 40px;
+		line-height: 1.08;
+		letter-spacing: -0.8px;
+		color: var(--ink);
+	}
+	.out__body {
+		font-size: 18px;
+		line-height: 1.5;
 		color: var(--ink-soft);
 	}
 	.films {
 		list-style: none;
-		margin: 0 0 clamp(2.5rem, 5vw, 4rem);
+		margin: 0;
 		padding: 0;
 		display: grid;
 		grid-template-columns: repeat(2, 1fr);
-		gap: clamp(1rem, 2.5vw, 1.75rem);
+		gap: 16px;
 	}
 	.film {
+		position: relative;
+		aspect-ratio: 16 / 9;
+		border-radius: 3px;
+		overflow: hidden;
 		margin: 0;
+	}
+	.film__media {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
 	}
 	.film__caption {
-		margin-top: 0.75rem;
-		font-size: var(--step--1);
-		color: var(--ink-soft);
-		letter-spacing: 0.02em;
+		position: absolute;
+		left: 12px;
+		bottom: 11px;
+		font-size: 12.5px;
+		line-height: normal;
+		color: rgba(255, 255, 255, 0.9);
+		text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
 	}
-	.ig__handle {
-		display: inline-block;
-		font-family: var(--font-display);
-		font-size: var(--step-1);
+	.ig-bar {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		border-bottom: 1px solid var(--line);
+		padding-bottom: 14px;
+		font-size: 15px;
 		color: var(--ink);
-		text-decoration: none;
-		margin-bottom: 1.5rem;
 	}
-	.ig__handle:hover {
-		color: var(--accent-ink);
+	.ig-bar__label {
+		font-weight: 600;
+		letter-spacing: 0.3px;
 	}
-	.ig__feed {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: grid;
-		grid-template-columns: repeat(8, 1fr);
-		gap: 0.75rem;
+	.ig-bar__handle {
+		font-weight: 500;
+		text-decoration: underline;
+		color: var(--ink);
 	}
-	.ig__cell {
-		margin: 0;
+	.ig-feed__track {
+		display: flex;
+		gap: 12px;
+	}
+	.ig-cell {
+		flex: 1 1 0;
+		aspect-ratio: 132 / 165;
+		border-radius: 2px;
+		overflow: hidden;
+	}
+	.ig-cell img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
 	}
 
-	/* ===== Contact ===== */
-	.contact__grid {
-		display: grid;
-		grid-template-columns: 1fr 1.1fr;
-		gap: clamp(2rem, 5vw, 4.5rem);
-		align-items: start;
+	/* ----- Contact ----- */
+	.ct__grid {
+		padding-block: 64px;
+		display: flex;
+		gap: 56px;
+		align-items: flex-start;
 	}
-	.contact__heading {
-		font-size: var(--step-3);
-		margin-bottom: 0.75rem;
+	.ct__info {
+		flex: 1 1 0;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 22px;
 	}
-	.contact__details {
-		margin: 2rem 0 0;
-		display: grid;
-		gap: 1.1rem;
+	.ct__heading {
+		font-family: var(--font-display);
+		font-weight: 400;
+		font-size: 40px;
+		line-height: 1.08;
+		letter-spacing: -0.8px;
+		color: var(--ink);
 	}
-	.contact__details dt {
-		font-size: var(--step--1);
-		font-weight: 600;
-		letter-spacing: 0.03em;
-		color: var(--accent-ink);
-		margin-bottom: 0.2rem;
+	.ct__details {
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
 	}
-	.contact__details dd {
-		margin: 0;
-		font-size: var(--step-1);
+	.ct__lead {
+		font-family: var(--font-display);
+		font-weight: 400;
+		font-size: 27px;
+		line-height: 1.15;
+		color: var(--ink);
 	}
-	.contact__form {
-		display: grid;
-		gap: 1.1rem;
+	.ct__line {
+		font-size: 18px;
+		line-height: normal;
+		color: var(--ink-soft);
 	}
-	.field-row {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 1.1rem;
+	.ct__line a {
+		color: inherit;
+		text-decoration: none;
+		border-bottom: 1px solid transparent;
+	}
+	.ct__line a:hover {
+		border-bottom-color: currentColor;
+	}
+	.ct__form {
+		flex: 1 1 0;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+	}
+	.ct__row {
+		display: flex;
+		gap: 14px;
 	}
 	.field {
-		display: grid;
-		gap: 0.4rem;
+		flex: 1 1 0;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
 	}
 	.field label {
-		font-size: var(--step--1);
-		font-weight: 600;
+		font-weight: 500;
+		font-size: 13.5px;
+		line-height: normal;
 		color: var(--ink-soft);
 	}
 	.field input,
 	.field textarea {
 		font-family: var(--font-body);
-		font-size: var(--step-0);
+		font-size: 15px;
 		color: var(--ink);
-		background: var(--paper);
+		background: var(--surface);
 		border: 1px solid var(--line);
-		border-radius: var(--radius-sm);
-		padding: 0.75rem 0.9rem;
+		border-radius: 2px;
+		padding: 0 13px;
 		width: 100%;
-		transition: border-color 0.18s ease;
+	}
+	.field input {
+		height: 46px;
+	}
+	.field textarea {
+		height: 120px;
+		padding: 12px 13px;
+		resize: vertical;
 	}
 	.field input:focus,
 	.field textarea:focus {
 		border-color: var(--accent);
 		outline: none;
 	}
-	.field textarea {
-		resize: vertical;
+	.ct__form .btn {
+		align-self: flex-start;
 	}
-	.contact__form .btn {
-		justify-self: start;
-	}
-	.contact__note {
-		font-size: var(--step--1);
+	.ct__note {
+		font-size: 13.5px;
 		color: var(--ink-soft);
-		min-height: 1.2em;
-		margin: 0;
+		min-height: 1em;
 	}
 
-	/* ===== Responsive ===== */
-	@media (max-width: 860px) {
-		.cc__grid,
-		.contact__grid {
-			grid-template-columns: 1fr;
+	/* ======================================================================
+	   TABLET — matches Figma board "Home — Tablet" (820). Content width = 724.
+	   ====================================================================== */
+	@media (max-width: 1023px) {
+		.hero .wrap {
+			padding-block: 58px 46px;
 		}
-		.cc__portrait {
-			position: static;
-			order: -1;
-			max-width: 320px;
+		.hero__title {
+			font-size: 44px;
+			line-height: 1.06;
+			letter-spacing: -0.88px;
+			max-width: none;
 		}
-		.ig__feed {
-			grid-template-columns: repeat(4, 1fr);
+
+		.cc__grid {
+			padding-block: 56px;
+			gap: 44px;
+		}
+		.cc__media {
+			flex: 0 0 313px;
+		}
+		.cc__text {
+			gap: 21px;
+		}
+		.cc__heading {
+			font-size: 24px;
+			line-height: 1.12;
+			letter-spacing: -0.48px;
+		}
+		.cc__body {
+			font-size: 14px;
+		}
+
+		.str .wrap {
+			padding-block: 56px;
+		}
+		.str__heading {
+			font-size: 32px;
+			letter-spacing: -0.64px;
+		}
+		.str__grid {
+			column-gap: 44px;
+		}
+		.str__body {
+			font-size: 14px;
+		}
+
+		.reel__wrap {
+			padding-block: 52px;
+		}
+		.reel__play {
+			width: 54px;
+			height: 54px;
+		}
+		.reel__play svg {
+			width: 19px;
+			height: 19px;
+		}
+
+		.out__stack {
+			padding-block: 56px;
+			gap: 28px;
+		}
+		.out__intro {
+			gap: 28px;
+		}
+		.out__heading {
+			font-size: 32px;
+			line-height: 1.12;
+			letter-spacing: -0.64px;
+		}
+		.out__body {
+			font-size: 16px;
+		}
+		.film__caption {
+			left: 10px;
+			font-size: 12px;
+		}
+		.ig-bar {
+			padding-top: 10px;
+			padding-bottom: 12px;
+			font-size: 14px;
+		}
+		.ig-bar__label {
+			letter-spacing: 0.28px;
+		}
+		/* IG feed scrolls horizontally below desktop */
+		.ig-feed {
+			overflow-x: auto;
+			scrollbar-width: none;
+		}
+		.ig-feed::-webkit-scrollbar {
+			display: none;
+		}
+		.ig-cell {
+			flex: 0 0 130px;
+		}
+
+		.ct__grid {
+			padding-block: 56px;
+			gap: 44px;
+		}
+		.ct__info {
+			gap: 14px;
+		}
+		.ct__heading {
+			font-size: 32px;
+			letter-spacing: -0.64px;
+		}
+		.ct__lead {
+			font-size: 22px;
+			line-height: 1.18;
+		}
+		.ct__line {
+			font-size: 16px;
+		}
+		.ct__form {
+			gap: 12px;
+		}
+		.ct__row {
+			gap: 12px;
+		}
+		.field label {
+			font-size: 13px;
+		}
+		.field input {
+			height: 44px;
+		}
+		.field textarea {
+			height: 110px;
 		}
 	}
-	@media (max-width: 560px) {
-		.strengths__list {
-			grid-template-columns: 1fr;
+
+	/* ======================================================================
+	   MOBILE — matches Figma board "Home — Mobile" (390). Content width = 346.
+	   ====================================================================== */
+	@media (max-width: 639px) {
+		.hero .wrap {
+			padding-block: 40px 34px;
 		}
-		.field-row {
+		.hero__title {
+			font-size: 31px;
+			line-height: 1.06;
+			letter-spacing: -0.62px;
+		}
+
+		.cc__grid {
+			padding-block: 44px;
+			flex-direction: column;
+			gap: 22px;
+		}
+		.cc__media {
+			flex: none;
+			width: 100%;
+		}
+		.cc__text {
+			gap: 28px;
+		}
+		.cc__heading {
+			font-size: 22px;
+			line-height: 1.12;
+			letter-spacing: -0.44px;
+		}
+
+		.str .wrap {
+			padding-block: 44px;
+		}
+		.str__heading {
+			font-size: 25px;
+			letter-spacing: -0.5px;
+		}
+		.str__grid {
 			grid-template-columns: 1fr;
+			row-gap: 22px;
+		}
+		.str__title {
+			font-size: 16px;
+		}
+
+		.reel__wrap {
+			padding-block: 40px;
+		}
+		.reel__play {
+			width: 40px;
+			height: 40px;
+		}
+		.reel__play svg {
+			width: 14px;
+			height: 14px;
+		}
+
+		.out__stack {
+			padding-block: 44px;
+			gap: 22px;
+		}
+		.out__intro {
+			gap: 22px;
+		}
+		.out__heading {
+			font-size: 25px;
+			line-height: 1.12;
+			letter-spacing: -0.5px;
+		}
+		.out__body {
+			font-size: 15px;
 		}
 		.films {
-			grid-template-columns: 1fr 1fr;
+			gap: 12px;
+		}
+		.film__caption {
+			bottom: 9px;
+			font-size: 11px;
+		}
+		.ig-bar {
+			padding-top: 6px;
+		}
+		.ig-feed__track {
+			gap: 8px;
+		}
+		.ig-cell {
+			flex: 0 0 104px;
+		}
+
+		.ct__grid {
+			padding-block: 44px;
+			flex-direction: column;
+			gap: 28px;
+		}
+		.ct__heading {
+			font-size: 25px;
+			letter-spacing: -0.5px;
+		}
+		.ct__lead {
+			font-size: 19px;
+		}
+		.ct__line {
+			font-size: 15px;
+		}
+		.ct__row {
+			flex-direction: column;
+			gap: 12px;
 		}
 	}
 </style>
