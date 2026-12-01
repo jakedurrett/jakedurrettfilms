@@ -33,7 +33,46 @@ const films = [
 	{ caption: "Milky Way", video: "/assets/video/meteor.mp4", poster: "/assets/img/films/milky-way.webp" },
 ];
 
-const igImages = Array.from({ length: 8 }, (_, i) => `/assets/img/ig/ig${i + 1}.webp`);
+// Live Instagram feed via Behold (JSON). Fetched server-side on the Cloudflare
+// Worker at request time, edge-cached, with a graceful fallback to the static
+// crops if the feed is ever unreachable (and in local dev, where the sandbox
+// cannot reach the feed host).
+const BEHOLD_FEED = "https://feeds.behold.so/nVoN0zQQfjylO0kYmdEU";
+let igTiles: { img: string; link: string; alt: string }[] = [];
+try {
+	const controller = new AbortController();
+	const timer = setTimeout(() => controller.abort(), 2500);
+	const res = await fetch(BEHOLD_FEED, {
+		signal: controller.signal,
+		// Ignored by the Node dev server; caches the feed at the edge in prod.
+		cf: { cacheTtl: 600, cacheEverything: true },
+	} as RequestInit);
+	clearTimeout(timer);
+	if (res.ok) {
+		const data: any = await res.json();
+		igTiles = (data.posts || [])
+			.slice(0, 8)
+			.map((p: any) => ({
+				img:
+					p.sizes?.small?.mediaUrl ||
+					p.sizes?.medium?.mediaUrl ||
+					p.thumbnailUrl ||
+					p.mediaUrl,
+				link: p.permalink,
+				alt: p.prunedCaption || p.caption || "Instagram post by @jakedurrettfilms",
+			}))
+			.filter((t: { img?: string }) => t.img);
+	}
+} catch {
+	/* fall back below */
+}
+if (!igTiles.length) {
+	igTiles = Array.from({ length: 8 }, (_, i) => ({
+		img: `/assets/img/ig/ig${i + 1}.webp`,
+		link: "https://www.instagram.com/jakedurrettfilms",
+		alt: "",
+	}));
+}
 ---
 
 <Base title={siteTitle} description={siteTagline}>
@@ -188,10 +227,15 @@ const igImages = Array.from({ length: 8 }, (_, i) => `/assets/img/ig/ig${i + 1}.
 			<div class="ig-feed" aria-label="Recent Instagram posts">
 				<div class="ig-feed__track">
 					{
-						igImages.map((src) => (
-							<div class="ig-cell">
-								<img src={src} alt="" loading="lazy" decoding="async" />
-							</div>
+						igTiles.map((t) => (
+							<a
+								class="ig-cell"
+								href={t.link}
+								target="_blank"
+								rel="noopener noreferrer"
+							>
+								<img src={t.img} alt={t.alt} loading="lazy" decoding="async" />
+							</a>
 						))
 					}
 				</div>
@@ -529,6 +573,7 @@ const igImages = Array.from({ length: 8 }, (_, i) => `/assets/img/ig/ig${i + 1}.
 		gap: 12px;
 	}
 	.ig-cell {
+		display: block;
 		flex: 1 1 0;
 		aspect-ratio: 132 / 165;
 		border-radius: 2px;
