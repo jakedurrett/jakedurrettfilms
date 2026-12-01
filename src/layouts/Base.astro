@@ -91,18 +91,23 @@ const socialLabels: Record<string, string> = {
 	facebook: "Facebook",
 	github: "GitHub",
 };
+const socialBase: Record<string, string> = {
+	linkedin: "https://www.linkedin.com/in/",
+	instagram: "https://www.instagram.com/",
+	twitter: "https://x.com/",
+	youtube: "https://www.youtube.com/@",
+	facebook: "https://www.facebook.com/",
+	github: "https://github.com/",
+};
+const socialUrl = (k: string, v: string): string =>
+	/^https?:\/\//.test(v) ? v : (socialBase[k] ?? "") + v.replace(/^@/, "");
 const social: Record<string, string | undefined> = settings.social ?? {};
-const navFromSocial = [
-	"linkedin",
-	"instagram",
-	"youtube",
-	"twitter",
-	"facebook",
-	"github",
-]
+const nav = ["linkedin", "instagram", "youtube", "twitter", "facebook", "github"]
 	.filter((k) => typeof social[k] === "string" && social[k])
-	.map((k) => ({ label: socialLabels[k] ?? k, url: social[k] as string }));
-const nav = navFromSocial;
+	.map((k) => ({
+		label: socialLabels[k] ?? k,
+		url: socialUrl(k, social[k] as string),
+	}));
 ---
 
 <!doctype html>
