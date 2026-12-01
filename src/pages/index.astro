@@ -197,7 +197,6 @@ const siteUrl = txt(settings.url)
 	: Astro.url.origin;
 const metaDescription = siteTagline;
 const keywords = txt(h.keywords);
-const gaId = txt(h.analytics_id);
 const canonical = siteUrl + "/";
 const jobTitle = txt(h.schema_job_title);
 const pageTitle = txt(h.page_title);
@@ -282,7 +281,6 @@ const jsonLd = hasOverride
 	preloadImage={cfImg(ccImage, 900)}
 	canonical={canonical}
 	jsonLd={jsonLd}
-	gaId={gaId}
 	footerText={footerText}
 >
 	{/* ===== Hero ===== */}

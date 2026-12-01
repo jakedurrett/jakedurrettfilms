@@ -27,7 +27,6 @@ interface Props {
 	canonical?: string | null;
 	noindex?: boolean;
 	jsonLd?: unknown;
-	gaId?: string | null;
 	footerText?: string | null;
 	content?: { collection: string; id: string; slug?: string | null };
 }
@@ -44,7 +43,6 @@ const {
 	canonical,
 	noindex,
 	jsonLd,
-	gaId,
 	footerText,
 	content,
 } = Astro.props;
@@ -151,20 +149,6 @@ const nav = ["linkedin", "instagram", "youtube", "twitter", "facebook", "github"
 			{
 				jsonLdString && (
 					<script type="application/ld+json" set:html={jsonLdString} />
-				)
-			}
-			{
-				gaId && (
-					<Fragment>
-						<script
-							async
-							src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
-						/>
-						<script
-							is:inline
-							set:html={`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}');`}
-						/>
-					</Fragment>
 				)
 			}
 	</head>
