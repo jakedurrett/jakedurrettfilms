@@ -19,6 +19,7 @@ interface Props {
 	noindex?: boolean;
 	jsonLd?: unknown;
 	gaId?: string | null;
+	footerText?: string | null;
 	content?: { collection: string; id: string; slug?: string | null };
 }
 
@@ -34,6 +35,7 @@ const {
 	noindex,
 	jsonLd,
 	gaId,
+	footerText,
 	content,
 } = Astro.props;
 
@@ -74,10 +76,13 @@ const pageCtx = createPublicPageContext({
 const faviconHref = settings.favicon?.url ?? "/favicon.ico";
 const jsonLdString = jsonLd ? JSON.stringify(jsonLd) : null;
 const year = new Date().getFullYear();
+// Footer line comes from the CMS (passed in). A {year} token resolves to the
+// current year so the copyright stays current without being hard-coded.
+const footerLine = (footerText ?? "").replace(/\{year\}/g, String(year));
 
-// Header nav is built from the site's social links (Settings -> Social), so
-// the links are editable in the CMS. Falls back to the known profiles if the
-// settings have no social links yet.
+// Header nav is built from the site's social links (Settings -> Social), so the
+// links are editable in the CMS. No hard-coded fallback: if Settings has no
+// social links, the nav shows none.
 const socialLabels: Record<string, string> = {
 	linkedin: "LinkedIn",
 	instagram: "Instagram",
@@ -97,12 +102,7 @@ const navFromSocial = [
 ]
 	.filter((k) => typeof social[k] === "string" && social[k])
 	.map((k) => ({ label: socialLabels[k] ?? k, url: social[k] as string }));
-const nav = navFromSocial.length
-	? navFromSocial
-	: [
-			{ label: "LinkedIn", url: "https://www.linkedin.com/in/jakedurrett" },
-			{ label: "Instagram", url: "https://www.instagram.com/jakedurrettfilms" },
-		];
+const nav = navFromSocial;
 ---
 
 <!doctype html>
@@ -215,7 +215,7 @@ const nav = navFromSocial.length
 
 		<footer class="site-footer">
 			<div class="wrap site-footer__inner">
-				<span>&copy; {year} {siteTitle}</span>
+				<span>{footerLine}</span>
 			</div>
 		</footer>
 

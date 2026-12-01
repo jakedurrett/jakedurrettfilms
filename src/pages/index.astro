@@ -2,18 +2,13 @@
 import { getEmDashEntry, getSiteSettings } from "emdash";
 import Base from "../layouts/Base.astro";
 import { resolveStarterSiteIdentity } from "../utils/site-identity";
-import { HOME_DEFAULTS as D } from "../data/home-defaults";
 
+// Every value on this page is read directly from the CMS "Home" entry and the
+// site Settings. There are no hard-coded content defaults anywhere: a field left
+// empty in the CMS renders empty here, so the CMS is the single source of truth.
 const settings = await getSiteSettings();
 const { siteTitle, siteTagline } = resolveStarterSiteIdentity(settings);
 
-// Every value on this page comes from the CMS "Home" content type. The one
-// set of defaults lives in src/data/home-defaults.ts (imported as D), shared
-// with the seed so the two cannot drift. A field the entry leaves empty, or a
-// request made before the `home` collection exists in this environment's
-// database, falls back to that single definition, so the page never renders
-// blank. Uploading an image to the entry's media field overrides the shipped
-// asset automatically.
 let home: { data?: Record<string, any> } | null = null;
 try {
 	const res = await getEmDashEntry("home", "home");
@@ -23,132 +18,122 @@ try {
 }
 const h: Record<string, any> = home?.data ?? {};
 
-const str = (v: unknown, fallback = ""): string =>
-	typeof v === "string" && v.trim() ? v : fallback;
+// Type-safety helpers only. They return the CMS value or an empty value; they
+// never substitute content of their own.
+const txt = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
 const paragraphs = (v: unknown): string[] =>
-	str(v)
+	txt(v)
 		.split(/\n\s*\n/)
 		.map((p) => p.trim())
 		.filter(Boolean);
+const list = (v: unknown): any[] => (Array.isArray(v) ? v : []);
+const urls = (v: unknown): string[] =>
+	typeof v === "string" ? v.match(/https?:\/\/[^\s"',\]]+/g) ?? [] : [];
 
 // Hero
-const heroHeading = str(h.hero_heading, D.heroHeading);
+const heroHeading = txt(h.hero_heading);
 
 // Current Creative
-const ccHeading = str(h.cc_heading, D.ccHeading);
-const ccBody = paragraphs(h.cc_body || D.ccBody);
-const ccImage = h.cc_image?.url || h.cc_image?.src || D.ccImage;
-const ccImageAlt = str(h.cc_image?.alt, D.ccImageAlt);
-const ccButtonLabel = str(h.cc_button_label, D.ccButtonLabel);
-const ccButtonUrl = str(h.cc_button_url, D.ccButtonUrl);
+const ccHeading = txt(h.cc_heading);
+const ccBody = paragraphs(h.cc_body);
+const ccImage = txt(h.cc_image?.url);
+const ccImageAlt = txt(h.cc_image?.alt);
+const ccButtonLabel = txt(h.cc_button_label);
+const ccButtonUrl = txt(h.cc_button_url);
 
 // Strengths
-const strengthsHeading = str(h.strengths_heading, D.strengthsHeading);
-const strengths: { title: string; body: string }[] =
-	Array.isArray(h.strengths) && h.strengths.length
-		? h.strengths
-		: D.strengths;
+const strengthsHeading = txt(h.strengths_heading);
+const strengths = list(h.strengths);
 
 // Reel
-const reelPoster = h.reel_poster?.url || h.reel_poster?.src || D.reelPoster;
-const reelYouTubeId = str(h.reel_youtube_id, D.reelYouTubeId);
-const reelAlt = str(h.reel_alt, D.reelAlt);
+const reelPoster = txt(h.reel_poster?.url);
+const reelYouTubeId = txt(h.reel_youtube_id);
+const reelAlt = txt(h.reel_alt);
 
 // Outside the studio
-const outsideHeading = str(h.outside_heading, D.outsideHeading);
-const outsideBody = paragraphs(h.outside_body || D.outsideBody);
-const films: { caption: string; video: string; poster: string }[] =
-	Array.isArray(h.films) && h.films.length ? h.films : D.films;
+const outsideHeading = txt(h.outside_heading);
+const outsideBody = paragraphs(h.outside_body);
+const films = list(h.films);
 
 // Instagram
-const igLabel = str(h.instagram_label, D.instagramLabel);
-const igHandle = str(h.instagram_handle, D.instagramHandle);
-const igUrl = str(h.instagram_url, D.instagramUrl);
+const igLabel = txt(h.instagram_label);
+const igHandle = txt(h.instagram_handle);
+const igUrl = txt(h.instagram_url);
 
 // Contact
-const contactHeading = str(h.contact_heading, D.contactHeading);
-const contactLead = str(h.contact_lead, D.contactLead);
-const contactPhone = str(h.contact_phone, D.contactPhone);
-const contactPhoneHref = "+1" + contactPhone.replace(/[^0-9]/g, "");
-const contactEmail = str(h.contact_email, D.contactEmail);
+const contactHeading = txt(h.contact_heading);
+const contactLead = txt(h.contact_lead);
+const contactPhone = txt(h.contact_phone);
+const contactPhoneHref = contactPhone
+	? "+1" + contactPhone.replace(/[^0-9]/g, "")
+	: "";
+const contactEmail = txt(h.contact_email);
+const formSuccess = txt(h.form_success_message);
 
-// Live Instagram feed via Behold (JSON), feed URL editable in the CMS. Fetched
-// server-side on the Cloudflare Worker, edge-cached, with a graceful fallback
-// to the static crops if the feed is ever unreachable (and in local dev, where
-// the sandbox cannot reach the feed host).
-const BEHOLD_FEED = str(h.instagram_feed_url, D.instagramFeedUrl);
+// Footer copyright line (supports a {year} token that resolves to the current
+// year). From the CMS; empty renders empty.
+const footerText = txt(h.footer_copyright);
+
+// Live Instagram feed via Behold (JSON). The feed URL is editable in the CMS.
+// If the feed is unreachable the grid renders empty, with no stand-in images, so
+// the live feed stays the only source.
+const BEHOLD_FEED = txt(h.instagram_feed_url);
 let igTiles: { img: string; link: string; alt: string; caption: string }[] = [];
-try {
-	const controller = new AbortController();
-	const timer = setTimeout(() => controller.abort(), 2500);
-	const res = await fetch(BEHOLD_FEED, {
-		signal: controller.signal,
-		cf: { cacheTtl: 600, cacheEverything: true },
-	} as RequestInit);
-	clearTimeout(timer);
-	if (res.ok) {
-		const data: any = await res.json();
-		igTiles = (data.posts || [])
-			.slice(0, 8)
-			.map((p: any) => ({
-				img:
-					p.sizes?.small?.mediaUrl ||
-					p.sizes?.medium?.mediaUrl ||
-					p.thumbnailUrl ||
-					p.mediaUrl,
-				link: p.permalink,
-				alt: p.prunedCaption || p.caption || `Instagram post by ${igHandle}`,
-				caption: p.prunedCaption || p.caption || "",
-			}))
-			.filter((t: { img?: string }) => t.img);
+if (BEHOLD_FEED) {
+	try {
+		const controller = new AbortController();
+		const timer = setTimeout(() => controller.abort(), 2500);
+		const res = await fetch(BEHOLD_FEED, {
+			signal: controller.signal,
+			cf: { cacheTtl: 600, cacheEverything: true },
+		} as RequestInit);
+		clearTimeout(timer);
+		if (res.ok) {
+			const data: any = await res.json();
+			igTiles = (data.posts || [])
+				.slice(0, 8)
+				.map((p: any) => ({
+					img:
+						p.sizes?.small?.mediaUrl ||
+						p.sizes?.medium?.mediaUrl ||
+						p.thumbnailUrl ||
+						p.mediaUrl,
+					link: p.permalink,
+					alt:
+						p.prunedCaption ||
+						p.caption ||
+						(igHandle ? `Instagram post by ${igHandle}` : "Instagram post"),
+					caption: p.prunedCaption || p.caption || "",
+				}))
+				.filter((t: { img?: string }) => t.img);
+		}
+	} catch {
+		/* leave igTiles empty */
 	}
-} catch {
-	/* fall back below */
-}
-if (!igTiles.length) {
-	igTiles = Array.from({ length: 8 }, (_, i) => ({
-		img: D.instagramTiles[i],
-		link: igUrl,
-		alt: `Instagram post by ${igHandle}`,
-		caption: "",
-	}));
 }
 
-// ---- SEO + structured data (driven by the Home entry's SEO panel + fields) ----
-const siteUrl = str(settings.url, Astro.url.origin).replace(/\/$/, "");
-const metaDescription = str(h?.seo?.description, siteTagline);
-const keywords = str(h.keywords);
-const gaId = str(h.analytics_id);
-const canonical = str(h?.seo?.canonical, siteUrl + "/");
-const noindex = h?.seo?.noIndex === true;
-const jobTitle = str(h.schema_job_title, D.jobTitle);
-// Browser/search-result <title>. Editable in the CMS ("Page title"); defaults
-// to the name and job title so it is correct even when the field is blank.
-const pageTitle = str(h.page_title, `${siteTitle} | ${jobTitle}`);
-const ogImagePath =
-	h?.seo?.image?.src ||
-	settings.seo?.defaultOgImage?.url ||
-	D.ogImage;
-const ogImage = new URL(ogImagePath, siteUrl + "/").href;
-// Schema sameAs: every profile we want search engines to associate with Jake,
-// editable in the CMS ("Profile links"). Kept separate from the header nav
-// (Settings -> Social) so a profile like Facebook can be listed here for SEO
-// without appearing in the visible navigation.
-const sameAs = (
-	str(h.schema_sameas)
-		? str(h.schema_sameas).split(/[\n,]/)
-		: [...D.schemaSameAs]
-)
-	.map((s) => s.trim())
-	.filter(Boolean);
-const [locality, region] = str(h.schema_location, D.schemaLocation)
+// ---- SEO and structured data, all from the CMS ----
+const siteUrl = txt(settings.url)
+	? txt(settings.url).replace(/\/$/, "")
+	: Astro.url.origin;
+const metaDescription = siteTagline;
+const keywords = txt(h.keywords);
+const gaId = txt(h.analytics_id);
+const canonical = siteUrl + "/";
+const jobTitle = txt(h.schema_job_title);
+const pageTitle = txt(h.page_title);
+// Share / structured-data image: the Current Creative portrait from the CMS,
+// made absolute. Empty when no portrait is set.
+const ogImage = ccImage ? new URL(ccImage, siteUrl + "/").href : "";
+// sameAs accepts any format pasted into the CMS field (a plain list, a comma
+// list, or a JSON array); every http(s) URL in it is used.
+const sameAs = urls(h.schema_sameas);
+const [locality, region] = txt(h.schema_location)
 	.split(",")
 	.map((s) => s.trim());
-// Business address for the local-business / ProfessionalService schema. All
-// editable in the CMS; defaults to Current Creative's studio address.
-const schemaStreet = str(h.schema_street, D.schemaStreet);
-const schemaPostalCode = str(h.schema_postal_code, D.schemaPostalCode);
-const schemaCountry = str(h.schema_country, D.schemaCountry);
+const schemaStreet = txt(h.schema_street);
+const schemaPostalCode = txt(h.schema_postal_code);
+const schemaCountry = txt(h.schema_country);
 const postalAddress = {
 	"@type": "PostalAddress",
 	streetAddress: schemaStreet,
@@ -159,7 +144,9 @@ const postalAddress = {
 };
 
 const hasOverride =
-	h.schema_json && typeof h.schema_json === "object" && Object.keys(h.schema_json).length > 0;
+	h.schema_json &&
+	typeof h.schema_json === "object" &&
+	Object.keys(h.schema_json).length > 0;
 const jsonLd = hasOverride
 	? h.schema_json
 	: {
@@ -179,7 +166,7 @@ const jsonLd = hasOverride
 					worksFor: {
 						"@type": "Organization",
 						name: "Current Creative Company",
-						url: "https://currentcreativecompany.com",
+						url: ccButtonUrl,
 					},
 				},
 				{
@@ -214,9 +201,9 @@ const jsonLd = hasOverride
 	keywords={keywords}
 	ogImage={ogImage}
 	canonical={canonical}
-	noindex={noindex}
 	jsonLd={jsonLd}
 	gaId={gaId}
+	footerText={footerText}
 >
 	{/* ===== Hero ===== */}
 	<section class="hero">
@@ -230,13 +217,17 @@ const jsonLd = hasOverride
 		<div class="wrap ruled cc__grid">
 			<div class="cc__media reveal reveal--slow">
 				<div class="cc__frame">
-					<img
-						class="cc__img"
-						src={ccImage}
-						alt={ccImageAlt}
-						loading="lazy"
-						decoding="async"
-					/>
+					{
+						ccImage && (
+							<img
+								class="cc__img"
+								src={ccImage}
+								alt={ccImageAlt}
+								loading="lazy"
+								decoding="async"
+							/>
+						)
+					}
 				</div>
 			</div>
 			<div class="cc__text reveal" style="--reveal-delay:210ms">
@@ -275,15 +266,19 @@ const jsonLd = hasOverride
 		<div class="wrap reel__wrap">
 			<figure class="reel__frame reveal reveal--slow" id="reel" data-video={reelYouTubeId}>
 				<button class="reel__btn" type="button" aria-label="Play reel">
-					<img
-						class="reel__poster"
-						src={reelPoster}
-						alt={reelAlt}
-						width="1280"
-						height="720"
-						loading="lazy"
-						decoding="async"
-					/>
+					{
+						reelPoster && (
+							<img
+								class="reel__poster"
+								src={reelPoster}
+								alt={reelAlt}
+								width="1280"
+								height="720"
+								loading="lazy"
+								decoding="async"
+							/>
+						)
+					}
 					<span class="reel__play" aria-hidden="true">
 						<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg>
 					</span>
@@ -392,7 +387,13 @@ const jsonLd = hasOverride
 				</div>
 			</div>
 
-			<form class="ct__form reveal" style="--reveal-delay:210ms" id="contact-form" novalidate>
+			<form
+				class="ct__form reveal"
+				style="--reveal-delay:210ms"
+				id="contact-form"
+				data-success={formSuccess}
+				novalidate
+			>
 				<div class="ct__row">
 					<div class="field">
 						<label for="first-name">First name</label>
@@ -461,7 +462,7 @@ const jsonLd = hasOverride
 				if (kids[i] !== note) kids[i].hidden = true;
 			}
 			if (note) {
-				note.textContent = "Thank you, your message has been sent.";
+				note.textContent = form.getAttribute("data-success") || "";
 				note.className = "ct__note ct__note--sent";
 			}
 		});

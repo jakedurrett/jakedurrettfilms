@@ -28,6 +28,8 @@
 			"supports": ["seo", "revisions"],
 			"fields": [
 				{ "slug": "page_title", "label": "Page title", "type": "string" },
+				{ "slug": "footer_copyright", "label": "Footer copyright line", "type": "string" },
+				{ "slug": "form_success_message", "label": "Contact form success message", "type": "string" },
 				{ "slug": "hero_heading", "label": "Hero — heading", "type": "text", "required": true },
 
 				{ "slug": "cc_heading", "label": "Current Creative — heading", "type": "text" },
@@ -141,6 +143,8 @@
 				"slug": "home",
 				"status": "published",
 				"data": {
+					"footer_copyright": "© {year} Jake Durrett",
+					"form_success_message": "Thank you, your message has been sent.",
 					"hero_heading": "Hi, I’m Jake Durrett, a creative director and brand strategist based in Birmingham, Michigan.",
 					"cc_heading": "After almost two decades in the agency world building brands for everyone from technology firms to global financial institutions, I founded Current Creative Company.",
 					"cc_body": "Current Creative is a strategic branding and design studio for mission-driven institutions, the museums, schools, libraries, nonprofits, and founders building things that matter. It pairs brand strategy and design with something most studios cannot offer, which is the ability to build the AI-enabled systems a small team needs to run like a large one. The studio builds the brand and the operating system behind it, so the work still looks and sounds like real brand work rather than automation. Current Creative runs on the same systems it builds, which is the clearest proof they work.\n\nIf you have a brand that needs real strategy and a team that can build it, that is where we should talk.",
