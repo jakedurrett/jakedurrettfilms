@@ -29,6 +29,21 @@ const paragraphs = (v: unknown): string[] =>
 const list = (v: unknown): any[] => (Array.isArray(v) ? v : []);
 const urls = (v: unknown): string[] =>
 	typeof v === "string" ? v.match(/https?:\/\/[^\s"',\]]+/g) ?? [] : [];
+// Resolve a CMS media object (Image or File field) to a usable URL. EmDash image
+// fields carry the URL on `src`; media-library files resolve from
+// `meta.storageKey`; settings-style media use `url`. Returns "" when unset, so a
+// field left empty in the CMS renders nothing rather than a broken image.
+const mediaUrl = (m: any): string => {
+	if (!m || typeof m !== "object") return "";
+	const key = m?.meta?.storageKey;
+	if (typeof key === "string" && key) {
+		const resolved = (Astro.locals as any)?.emdash?.getPublicMediaUrl?.(key);
+		if (typeof resolved === "string" && resolved) return resolved;
+	}
+	if (typeof m.src === "string" && m.src) return m.src;
+	if (typeof m.url === "string" && m.url) return m.url;
+	return "";
+};
 
 // Hero
 const heroHeading = txt(h.hero_heading);
@@ -36,7 +51,7 @@ const heroHeading = txt(h.hero_heading);
 // Current Creative
 const ccHeading = txt(h.cc_heading);
 const ccBody = paragraphs(h.cc_body);
-const ccImage = txt(h.cc_image?.url);
+const ccImage = mediaUrl(h.cc_image);
 const ccImageAlt = txt(h.cc_image?.alt);
 const ccButtonLabel = txt(h.cc_button_label);
 const ccButtonUrl = txt(h.cc_button_url);
@@ -46,7 +61,7 @@ const strengthsHeading = txt(h.strengths_heading);
 const strengths = list(h.strengths);
 
 // Reel
-const reelPoster = txt(h.reel_poster?.url);
+const reelPoster = mediaUrl(h.reel_poster);
 const reelYouTubeId = txt(h.reel_youtube_id);
 const reelAlt = txt(h.reel_alt);
 
