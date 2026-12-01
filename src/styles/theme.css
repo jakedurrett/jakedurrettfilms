@@ -28,7 +28,7 @@
 	color-scheme: light;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 768px) {
 	:root {
 		--gutter: 48px;
 	}

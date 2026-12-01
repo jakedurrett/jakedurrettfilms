@@ -51,18 +51,18 @@ const igImages = Array.from({ length: 8 }, (_, i) => `/assets/img/ig/ig${i + 1}.
 	<section class="cc" aria-labelledby="cc-heading">
 		<div class="wrap ruled cc__grid">
 			<div class="cc__media">
-				<picture>
-					<source srcset="/assets/img/jake-portrait.webp" type="image/webp" />
-					<img
-						class="cc__img"
-						src="/assets/img/jake-portrait.jpg"
-						alt="Jake Durrett"
-						width="1000"
-						height="1421"
-						loading="lazy"
-						decoding="async"
-					/>
-				</picture>
+				<div class="cc__frame">
+					<picture>
+						<source srcset="/assets/img/jake-portrait.webp" type="image/webp" />
+						<img
+							class="cc__img"
+							src="/assets/img/jake-portrait.jpg"
+							alt="Jake Durrett"
+							loading="lazy"
+							decoding="async"
+						/>
+					</picture>
+				</div>
 			</div>
 			<div class="cc__text">
 				<h2 id="cc-heading" class="cc__heading">
@@ -251,7 +251,6 @@ const igImages = Array.from({ length: 8 }, (_, i) => `/assets/img/ig/ig${i + 1}.
 			var id = fig.getAttribute("data-video");
 			if (!id) return;
 			var iframe = document.createElement("iframe");
-			iframe.className = "reel__embed";
 			iframe.src =
 				"https://www.youtube-nocookie.com/embed/" +
 				id +
@@ -259,6 +258,10 @@ const igImages = Array.from({ length: 8 }, (_, i) => `/assets/img/ig/ig${i + 1}.
 			iframe.title = "Jake Durrett reel";
 			iframe.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
 			iframe.setAttribute("allowfullscreen", "");
+			// Inline styles: a JS-created element never gets Astro's scoped-style
+			// attribute, so a scoped .reel__embed rule would not apply to it.
+			iframe.style.cssText =
+				"position:absolute;top:0;left:0;width:100%;height:100%;border:0";
 			fig.replaceChildren(iframe);
 		});
 	})();
@@ -299,14 +302,22 @@ const igImages = Array.from({ length: 8 }, (_, i) => `/assets/img/ig/ig${i + 1}.
 		flex: 1 1 0;
 		min-width: 0;
 	}
-	.cc__media picture {
-		display: block;
-	}
-	.cc__img {
+	.cc__frame {
 		width: 100%;
 		aspect-ratio: 542 / 678;
-		object-fit: cover;
 		border-radius: 3px;
+		overflow: hidden;
+	}
+	.cc__frame picture {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+	.cc__img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
 	}
 	.cc__text {
 		flex: 1 1 0;
@@ -387,7 +398,8 @@ const igImages = Array.from({ length: 8 }, (_, i) => `/assets/img/ig/ig${i + 1}.
 		position: relative;
 		margin: 0;
 		width: 100%;
-		aspect-ratio: 16 / 9;
+		padding-bottom: 56.25%;
+		height: 0;
 		border-radius: 3px;
 		overflow: hidden;
 	}
@@ -768,7 +780,7 @@ const igImages = Array.from({ length: 8 }, (_, i) => `/assets/img/ig/ig${i + 1}.
 	/* ======================================================================
 	   MOBILE — matches Figma board "Home — Mobile" (390). Content width = 346.
 	   ====================================================================== */
-	@media (max-width: 639px) {
+	@media (max-width: 767px) {
 		.hero .wrap {
 			padding-block: 40px 34px;
 		}
