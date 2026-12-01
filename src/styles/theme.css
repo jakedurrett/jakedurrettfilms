@@ -158,6 +158,10 @@ a {
 		opacity: 1;
 		transform: none;
 	}
+	/* Images fade in a little slower than text for a softer, cinematic entrance. */
+	.js .reveal--slow {
+		transition-duration: 2s, 2s;
+	}
 }
 
 /* ===== Reduced motion ===== */

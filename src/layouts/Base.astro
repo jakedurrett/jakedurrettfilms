@@ -10,26 +10,47 @@ interface Props {
 	pageTitle?: string | null;
 	description?: string | null;
 	image?: string | null;
+	ogImage?: string | null;
+	keywords?: string | null;
 	canonical?: string | null;
+	noindex?: boolean;
+	jsonLd?: unknown;
+	gaId?: string | null;
 	content?: { collection: string; id: string; slug?: string | null };
 }
 
-const { title, pageTitle, description, image, canonical, content } =
-	Astro.props;
+const {
+	title,
+	pageTitle,
+	description,
+	image,
+	ogImage,
+	keywords,
+	canonical,
+	noindex,
+	jsonLd,
+	gaId,
+	content,
+} = Astro.props;
 
 const settingsResult = await getSiteSettingsWithCacheHint();
 if (Astro.cache?.enabled) {
 	Astro.cache.set(settingsResult.cacheHint);
 }
+const settings = settingsResult.data;
 
-const { siteTitle, siteTagline } = resolveStarterSiteIdentity(
-	settingsResult.data,
-);
+const { siteTitle, siteTagline } = resolveStarterSiteIdentity(settings);
 const titleIncludesSiteName =
 	title === siteTitle || title.endsWith(` | ${siteTitle}`);
 const fullTitle = titleIncludesSiteName ? title : `${title} | ${siteTitle}`;
 const pageDescription = description ?? siteTagline;
+const socialImage = ogImage ?? image ?? null;
+const siteUrl = settings.url ? settings.url.replace(/\/$/, "") : Astro.url.origin;
 
+// EmDashHead owns the standard meta (description, Open Graph, Twitter,
+// canonical, robots) and its own WebSite JSON-LD. We feed it everything it
+// needs and only add keywords, analytics, and a richer Person/ProfilePage
+// JSON-LD on top, so nothing is emitted twice.
 const pageCtx = createPublicPageContext({
 	Astro,
 	kind: content ? "content" : "custom",
@@ -38,17 +59,45 @@ const pageCtx = createPublicPageContext({
 	pageTitle: pageTitle ?? title,
 	description: pageDescription,
 	canonical,
-	image,
+	image: socialImage,
 	content,
 	siteName: siteTitle,
+	siteUrl,
+	seo: noindex ? { robots: "noindex, nofollow" } : undefined,
 });
 
+const faviconHref = settings.favicon?.url ?? "/favicon.ico";
+const jsonLdString = jsonLd ? JSON.stringify(jsonLd) : null;
 const year = new Date().getFullYear();
 
-const nav = [
-	{ label: "LinkedIn", url: "https://www.linkedin.com/in/jakedurrett" },
-	{ label: "Instagram", url: "https://www.instagram.com/jakedurrettfilms" },
-];
+// Header nav is built from the site's social links (Settings -> Social), so
+// the links are editable in the CMS. Falls back to the known profiles if the
+// settings have no social links yet.
+const socialLabels: Record<string, string> = {
+	linkedin: "LinkedIn",
+	instagram: "Instagram",
+	twitter: "X",
+	youtube: "YouTube",
+	facebook: "Facebook",
+	github: "GitHub",
+};
+const social: Record<string, string | undefined> = settings.social ?? {};
+const navFromSocial = [
+	"linkedin",
+	"instagram",
+	"youtube",
+	"twitter",
+	"facebook",
+	"github",
+]
+	.filter((k) => typeof social[k] === "string" && social[k])
+	.map((k) => ({ label: socialLabels[k] ?? k, url: social[k] as string }));
+const nav = navFromSocial.length
+	? navFromSocial
+	: [
+			{ label: "LinkedIn", url: "https://www.linkedin.com/in/jakedurrett" },
+			{ label: "Instagram", url: "https://www.instagram.com/jakedurrettfilms" },
+		];
 ---
 
 <!doctype html>
@@ -57,7 +106,8 @@ const nav = [
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>{fullTitle}</title>
-		<link rel="icon" href="/favicon.ico" sizes="any" />
+			{keywords && <meta name="keywords" content={keywords} />}
+		<link rel="icon" href={faviconHref} sizes="any" />
 		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
 		<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -79,6 +129,25 @@ const nav = [
 			})();
 		</script>
 		<EmDashHead page={pageCtx} />
+			{
+				jsonLdString && (
+					<script type="application/ld+json" set:html={jsonLdString} />
+				)
+			}
+			{
+				gaId && (
+					<Fragment>
+						<script
+							async
+							src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
+						/>
+						<script
+							is:inline
+							set:html={`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}');`}
+						/>
+					</Fragment>
+				)
+			}
 	</head>
 	<body>
 		<EmDashBodyStart page={pageCtx} />
@@ -187,7 +256,7 @@ const nav = [
 					{ threshold: 0.12, rootMargin: "0px 0px -6% 0px" }
 				);
 				function init() {
-					var els = document.querySelectorAll(".reveal");
+					var els = document.querySelectorAll(".reveal, .ruled");
 					for (var i = 0; i < els.length; i++) io.observe(els[i]);
 				}
 				if (document.readyState !== "loading") init();

@@ -2,15 +2,75 @@
 	"$schema": "https://emdashcms.com/seed.schema.json",
 	"version": "1",
 	"meta": {
-		"name": "Starter",
-		"description": "A minimal EmDash starter with posts and pages",
-		"author": "EmDash"
+		"name": "Jake Durrett",
+		"description": "Personal site for Jake Durrett, creative director and brand strategist.",
+		"author": "Current Creative Company"
 	},
 	"settings": {
 		"title": "Jake Durrett",
-		"tagline": "Creative director and brand strategist in Birmingham, Michigan. Founder of Current Creative Company."
+		"tagline": "Creative director and brand strategist in Birmingham, Michigan. Founder of Current Creative Company.",
+		"url": "https://jakedurrett.com",
+		"staging": false,
+		"social": {
+			"linkedin": "https://www.linkedin.com/in/jakedurrett",
+			"instagram": "https://www.instagram.com/jakedurrettfilms"
+		},
+		"seo": {
+			"titleSeparator": " | ",
+			"disallowAiTraining": false
+		}
 	},
 	"collections": [
+		{
+			"slug": "home",
+			"label": "Home",
+			"labelSingular": "Home",
+			"supports": ["seo", "revisions"],
+			"fields": [
+				{ "slug": "hero_heading", "label": "Hero — heading", "type": "text", "required": true },
+
+				{ "slug": "cc_heading", "label": "Current Creative — heading", "type": "text" },
+				{ "slug": "cc_body", "label": "Current Creative — body (leave a blank line between paragraphs)", "type": "text" },
+				{ "slug": "cc_image", "label": "Current Creative — portrait (uploads override the shipped photo)", "type": "image" },
+				{ "slug": "cc_button_label", "label": "Current Creative — button label", "type": "string" },
+				{ "slug": "cc_button_url", "label": "Current Creative — button URL", "type": "url" },
+
+				{ "slug": "strengths_heading", "label": "Strengths — heading", "type": "string" },
+				{ "slug": "strengths", "label": "Strengths — list", "type": "repeater", "validation": { "subFields": [
+					{ "slug": "title", "label": "Title", "type": "string", "required": true },
+					{ "slug": "body", "label": "Body", "type": "text", "required": true }
+				] } },
+
+				{ "slug": "reel_poster", "label": "Reel — poster image (uploads override the shipped image)", "type": "image" },
+				{ "slug": "reel_youtube_id", "label": "Reel — YouTube video ID", "type": "string" },
+				{ "slug": "reel_alt", "label": "Reel — poster alt text", "type": "string" },
+
+				{ "slug": "outside_heading", "label": "Outside the studio — heading", "type": "text" },
+				{ "slug": "outside_body", "label": "Outside the studio — body", "type": "text" },
+				{ "slug": "films", "label": "Outside the studio — film clips", "type": "repeater", "validation": { "subFields": [
+					{ "slug": "caption", "label": "Caption", "type": "string", "required": true },
+					{ "slug": "video", "label": "Video path or URL", "type": "string" },
+					{ "slug": "poster", "label": "Poster image path", "type": "string" }
+				] } },
+
+				{ "slug": "instagram_label", "label": "Instagram — label", "type": "string" },
+				{ "slug": "instagram_handle", "label": "Instagram — handle", "type": "string" },
+				{ "slug": "instagram_url", "label": "Instagram — profile URL", "type": "url" },
+				{ "slug": "instagram_feed_url", "label": "Instagram — Behold feed URL (powers the live grid)", "type": "url" },
+
+				{ "slug": "contact_heading", "label": "Contact — heading", "type": "string" },
+				{ "slug": "contact_lead", "label": "Contact — lead line", "type": "string" },
+				{ "slug": "contact_phone", "label": "Contact — phone", "type": "string" },
+				{ "slug": "contact_email", "label": "Contact — email", "type": "string" },
+
+				{ "slug": "keywords", "label": "SEO keywords (comma separated)", "type": "text" },
+				{ "slug": "analytics_id", "label": "Google Analytics ID (use a G-XXXX GA4 ID to collect data)", "type": "string" },
+				{ "slug": "llms_txt", "label": "llms.txt — the AI-crawler summary served at /llms.txt", "type": "text" },
+				{ "slug": "schema_job_title", "label": "Structured data — job title", "type": "string" },
+				{ "slug": "schema_location", "label": "Structured data — location (City, State)", "type": "string" },
+				{ "slug": "schema_json", "label": "Structured data — advanced JSON-LD override (optional, leave blank to auto-generate)", "type": "json" }
+			]
+		},
 		{
 			"slug": "posts",
 			"label": "Posts",
@@ -18,29 +78,10 @@
 			"urlPattern": "/posts/{slug}",
 			"supports": ["drafts", "revisions", "preview", "search", "seo"],
 			"fields": [
-				{
-					"slug": "title",
-					"label": "Title",
-					"type": "string",
-					"required": true,
-					"searchable": true
-				},
-				{
-					"slug": "featured_image",
-					"label": "Featured Image",
-					"type": "image"
-				},
-				{
-					"slug": "content",
-					"label": "Content",
-					"type": "portableText",
-					"searchable": true
-				},
-				{
-					"slug": "excerpt",
-					"label": "Excerpt",
-					"type": "text"
-				}
+				{ "slug": "title", "label": "Title", "type": "string", "required": true, "searchable": true },
+				{ "slug": "featured_image", "label": "Featured Image", "type": "image" },
+				{ "slug": "content", "label": "Content", "type": "portableText", "searchable": true },
+				{ "slug": "excerpt", "label": "Excerpt", "type": "text" }
 			]
 		},
 		{
@@ -50,19 +91,8 @@
 			"urlPattern": "/{slug}",
 			"supports": ["drafts", "revisions", "preview", "search", "seo"],
 			"fields": [
-				{
-					"slug": "title",
-					"label": "Title",
-					"type": "string",
-					"required": true,
-					"searchable": true
-				},
-				{
-					"slug": "content",
-					"label": "Content",
-					"type": "portableText",
-					"searchable": true
-				}
+				{ "slug": "title", "label": "Title", "type": "string", "required": true, "searchable": true },
+				{ "slug": "content", "label": "Content", "type": "portableText", "searchable": true }
 			]
 		}
 	],
@@ -74,14 +104,8 @@
 			"hierarchical": true,
 			"collections": ["posts"],
 			"terms": [
-				{
-					"slug": "general",
-					"label": "General"
-				},
-				{
-					"slug": "updates",
-					"label": "Updates"
-				}
+				{ "slug": "general", "label": "General" },
+				{ "slug": "updates", "label": "Updates" }
 			]
 		},
 		{
@@ -91,14 +115,8 @@
 			"hierarchical": false,
 			"collections": ["posts"],
 			"terms": [
-				{
-					"slug": "starter",
-					"label": "Starter"
-				},
-				{
-					"slug": "example",
-					"label": "Example"
-				}
+				{ "slug": "starter", "label": "Starter" },
+				{ "slug": "example", "label": "Example" }
 			]
 		}
 	],
@@ -107,52 +125,55 @@
 			"name": "primary",
 			"label": "Primary Navigation",
 			"items": [
-				{
-					"type": "custom",
-					"label": "Home",
-					"url": "/"
-				},
-				{
-					"type": "custom",
-					"label": "Posts",
-					"url": "/posts"
-				},
-				{
-					"type": "custom",
-					"label": "About",
-					"url": "/about"
-				}
-			]
-		}
-	],
-	"widgetAreas": [
-		{
-			"name": "sidebar",
-			"label": "Sidebar",
-			"description": "Sidebar widget area",
-			"widgets": [
-				{
-					"type": "component",
-					"componentId": "core:search",
-					"title": "Search"
-				},
-				{
-					"type": "component",
-					"componentId": "core:categories",
-					"title": "Categories"
-				},
-				{
-					"type": "component",
-					"componentId": "core:recent-posts",
-					"title": "Recent Posts",
-					"props": {
-						"count": 5
-					}
-				}
+				{ "type": "custom", "label": "Home", "url": "/" }
 			]
 		}
 	],
 	"content": {
+		"home": [
+			{
+				"id": "home",
+				"slug": "home",
+				"status": "published",
+				"data": {
+					"hero_heading": "Hi, I’m Jake Durrett, a creative director and brand strategist based in Birmingham, Michigan.",
+					"cc_heading": "After almost two decades in the agency world building brands for everyone from technology firms to global financial institutions, I founded Current Creative Company.",
+					"cc_body": "Current Creative is a strategic branding and design studio for mission-driven institutions, the museums, schools, libraries, nonprofits, and founders building things that matter. It pairs brand strategy and design with something most studios cannot offer, which is the ability to build the AI-enabled systems a small team needs to run like a large one. The studio builds the brand and the operating system behind it, so the work still looks and sounds like real brand work rather than automation. Current Creative runs on the same systems it builds, which is the clearest proof they work.\n\nIf you have a brand that needs real strategy and a team that can build it, that is where we should talk.",
+					"cc_button_label": "Visit Current Creative Company",
+					"cc_button_url": "https://currentcreativecompany.com",
+					"strengths_heading": "What I’m good at",
+					"strengths": [
+						{ "title": "Design and brand systems", "body": "Builds complete brand systems from positioning through identity, messaging, and web, and is experienced in Figma and UI/UX design with a primary focus on system architecture and wireframing." },
+						{ "title": "Web and front-end build", "body": "Proficient in HTML, jQuery, and CSS, with strong skills in ADA-compliant design, SEO, content best practices, QA, and user testing." },
+						{ "title": "Production and cinematography", "body": "Highly proficient with professional cinema systems, including RED, ARRI, Sony, and Canon, broadcast systems, lighting design, and location audio, and an expert in the Adobe Creative Suite with exceptional skills in Premiere Pro, Photoshop, Illustrator, InDesign, and Lightroom." },
+						{ "title": "Technical leadership and systems", "body": "Production-focused project management with an eye on the big picture, designing functional businesses and implementing the workplace platforms and AI-enabled systems a small team needs to run like a large one." }
+					],
+					"reel_youtube_id": "fDuX0oy5fVE",
+					"reel_alt": "Jake Durrett reel: Creative Media, Brand Development and Production",
+					"outside_heading": "Outside the studio, I enjoy exploring the world with my wife and two young daughters and capturing it along the way.",
+					"outside_body": "I spent years as a producer and cinematographer, and I’ve never put the camera down. On days off, you’ll find me mostly shooting timelapses, long exposures, and whatever I find when I travel. I post the ongoing work to my personal Instagram at @jakedurrettfilms.",
+					"films": [
+						{ "caption": "Northern Michigan", "video": "/assets/video/grayling-v2.mp4", "poster": "/assets/img/films/northern-michigan.webp" },
+						{ "caption": "Sierra Foothills", "video": "/assets/video/murphys.mp4", "poster": "/assets/img/films/sierra-foothills.webp" },
+						{ "caption": "Joshua Tree", "video": "/assets/video/joshuatree.mp4", "poster": "/assets/img/films/joshua-tree.webp" },
+						{ "caption": "Milky Way", "video": "/assets/video/meteor.mp4", "poster": "/assets/img/films/milky-way.webp" }
+					],
+					"instagram_label": "From Instagram",
+					"instagram_handle": "@jakedurrettfilms",
+					"instagram_url": "https://www.instagram.com/jakedurrettfilms",
+					"instagram_feed_url": "https://feeds.behold.so/nVoN0zQQfjylO0kYmdEU",
+					"contact_heading": "Get in touch",
+					"contact_lead": "Let’s talk about what you’re making.",
+					"contact_phone": "415-412-6424",
+					"contact_email": "jake@jakedurrett.com",
+					"keywords": "brand strategist, creative director, brand strategy, brand identity, design systems, Current Creative Company, Birmingham Michigan, cinematography, creative production, web design",
+					"analytics_id": "G-5RLREEPC94",
+					"schema_job_title": "Creative Director and Brand Strategist",
+					"schema_location": "Birmingham, Michigan",
+					"llms_txt": "# Jake Durrett\n\n> Jake Durrett is a creative director and brand strategist based in Birmingham, Michigan, and the founder of Current Creative Company, a strategic branding and design studio for mission-driven institutions.\n\nJake spent nearly two decades in the agency world building brands for clients ranging from technology firms to global financial institutions before founding Current Creative Company. He pairs brand strategy and design with the ability to build the AI-enabled systems a small team needs to run like a large one, so the work still looks and sounds like real brand work rather than automation.\n\n## About\n\n- Creative director and brand strategist based in Birmingham, Michigan.\n- Founder of Current Creative Company, a strategic branding and design studio for mission-driven institutions: museums, schools, libraries, nonprofits, and founders building things that matter.\n- Nearly two decades of agency experience, most recently as Senior Creative Producer at Gershoni Creative in San Francisco from 2014 to 2026, contributing to brands including Deloitte, Google, Spotify, Disney, and Salesforce. That client work was done as prior agency work, not under Current Creative Company.\n- Bachelor of Arts in Film, Video, and Media Production from Western Michigan University.\n\n## What he does\n\n- Brand and design systems, from positioning through identity, messaging, and web.\n- Web and front-end build, with ADA-compliant design, SEO, and content best practices.\n- Production and cinematography on professional cinema and broadcast systems, with lighting design and location audio. He is an FAA Part 107 certified drone pilot and a member of Professional Photographers of America.\n- Technical leadership, building the AI-enabled operating systems small teams need to run like large ones.\n- His photography and film work is documentary in style and always looking for the real human story.\n\n## Links\n\n- Current Creative Company: https://currentcreativecompany.com\n- LinkedIn: https://www.linkedin.com/in/jakedurrett\n- Instagram: https://www.instagram.com/jakedurrettfilms\n\n## Contact\n\n- Email: jake@jakedurrett.com\n- Call or text: 415-412-6424\n"
+				}
+			}
+		],
 		"pages": [
 			{
 				"id": "about",
@@ -165,68 +186,11 @@
 							"_type": "block",
 							"style": "normal",
 							"children": [
-								{
-									"_type": "span",
-									"text": "This is the about page. Edit it in the admin panel or replace this template with your own design.",
-									"_key": "k1"
-								}
+								{ "_type": "span", "text": "This is the about page. Edit it in the admin panel or replace this template with your own design.", "_key": "k1" }
 							],
 							"_key": "k0"
 						}
 					]
-				}
-			}
-		],
-		"posts": [
-			{
-				"id": "post-1",
-				"slug": "welcome",
-				"status": "published",
-				"data": {
-					"title": "Welcome",
-					"excerpt": "Your first post. Replace this with your own content.",
-					"content": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "This is a starter post. The templates in this project show the basic patterns for querying and rendering EmDash content. Replace them with your own design.",
-									"_key": "k1"
-								}
-							],
-							"_key": "k0"
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "What to do next",
-									"_key": "k3"
-								}
-							],
-							"_key": "k2"
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Open the admin panel to add content, or edit the Astro pages in src/pages to change how content is displayed.",
-									"_key": "k5"
-								}
-							],
-							"_key": "k4"
-						}
-					]
-				},
-				"taxonomies": {
-					"category": ["general"],
-					"tag": ["starter", "example"]
 				}
 			}
 		]

@@ -1,50 +1,90 @@
 ---
-import { getSiteSettings } from "emdash";
+import { getEmDashEntry, getSiteSettings } from "emdash";
 import Base from "../layouts/Base.astro";
 import { resolveStarterSiteIdentity } from "../utils/site-identity";
 
-const { siteTitle, siteTagline } = resolveStarterSiteIdentity(
-	await getSiteSettings(),
+const settings = await getSiteSettings();
+const { siteTitle, siteTagline } = resolveStarterSiteIdentity(settings);
+
+// Everything on this page is editable in the CMS under the "Home" content type.
+// Media fields fall back to the shipped assets when empty, so the page always
+// renders and uploads in the admin simply override the default.
+// Guarded so the page still renders from fallbacks if the `home` collection
+// has not been applied to this environment's database yet.
+let home: { data?: Record<string, any> } | null = null;
+try {
+	const res = await getEmDashEntry("home", "home");
+	home = res?.entry ?? null;
+} catch {
+	home = null;
+}
+const h: Record<string, any> = home?.data ?? {};
+
+const str = (v: unknown, fallback = ""): string =>
+	typeof v === "string" && v.trim() ? v : fallback;
+const paragraphs = (v: unknown): string[] =>
+	str(v)
+		.split(/\n\s*\n/)
+		.map((p) => p.trim())
+		.filter(Boolean);
+
+// Hero
+const heroHeading = str(
+	h.hero_heading,
+	"Hi, I’m Jake Durrett, a creative director and brand strategist based in Birmingham, Michigan.",
 );
 
-const strengths = [
-	{
-		title: "Design and brand systems",
-		body: "Builds complete brand systems from positioning through identity, messaging, and web, and is experienced in Figma and UI/UX design with a primary focus on system architecture and wireframing.",
-	},
-	{
-		title: "Web and front-end build",
-		body: "Proficient in HTML, jQuery, and CSS, with strong skills in ADA-compliant design, SEO, content best practices, QA, and user testing.",
-	},
-	{
-		title: "Production and cinematography",
-		body: "Highly proficient with professional cinema systems, including RED, ARRI, Sony, and Canon, broadcast systems, lighting design, and location audio, and an expert in the Adobe Creative Suite with exceptional skills in Premiere Pro, Photoshop, Illustrator, InDesign, and Lightroom.",
-	},
-	{
-		title: "Technical leadership and systems",
-		body: "Production-focused project management with an eye on the big picture, designing functional businesses and implementing the workplace platforms and AI-enabled systems a small team needs to run like a large one.",
-	},
-];
+// Current Creative
+const ccHeading = str(h.cc_heading);
+const ccBody = paragraphs(h.cc_body);
+const ccImage = h.cc_image?.src || "/assets/img/jake-portrait.webp";
+const ccImageAlt = str(h.cc_image?.alt, "Jake Durrett");
+const ccButtonLabel = str(h.cc_button_label, "Visit Current Creative Company");
+const ccButtonUrl = str(h.cc_button_url, "https://currentcreativecompany.com");
 
-const films = [
-	{ caption: "Northern Michigan", video: "/assets/video/grayling-v2.mp4", poster: "/assets/img/films/northern-michigan.webp" },
-	{ caption: "Sierra Foothills", video: "/assets/video/murphys.mp4", poster: "/assets/img/films/sierra-foothills.webp" },
-	{ caption: "Joshua Tree", video: "/assets/video/joshuatree.mp4", poster: "/assets/img/films/joshua-tree.webp" },
-	{ caption: "Milky Way", video: "/assets/video/meteor.mp4", poster: "/assets/img/films/milky-way.webp" },
-];
+// Strengths
+const strengthsHeading = str(h.strengths_heading, "What I’m good at");
+const strengths: { title: string; body: string }[] = Array.isArray(h.strengths)
+	? h.strengths
+	: [];
 
-// Live Instagram feed via Behold (JSON). Fetched server-side on the Cloudflare
-// Worker at request time, edge-cached, with a graceful fallback to the static
-// crops if the feed is ever unreachable (and in local dev, where the sandbox
-// cannot reach the feed host).
-const BEHOLD_FEED = "https://feeds.behold.so/nVoN0zQQfjylO0kYmdEU";
+// Reel
+const reelPoster = h.reel_poster?.src || "/assets/img/reel-poster.webp";
+const reelYouTubeId = str(h.reel_youtube_id, "fDuX0oy5fVE");
+const reelAlt = str(h.reel_alt, "Jake Durrett reel");
+
+// Outside the studio
+const outsideHeading = str(h.outside_heading);
+const outsideBody = paragraphs(h.outside_body);
+const films: { caption: string; video: string; poster: string }[] =
+	Array.isArray(h.films) ? h.films : [];
+
+// Instagram
+const igLabel = str(h.instagram_label, "From Instagram");
+const igHandle = str(h.instagram_handle, "@jakedurrettfilms");
+const igUrl = str(h.instagram_url, "https://www.instagram.com/jakedurrettfilms");
+
+// Contact
+const contactHeading = str(h.contact_heading, "Get in touch");
+const contactLead = str(h.contact_lead, "Let’s talk about what you’re making.");
+const contactPhone = str(h.contact_phone, "415-412-6424");
+const contactPhoneHref = "+1" + contactPhone.replace(/[^0-9]/g, "");
+const contactEmail = str(h.contact_email, "jake@jakedurrett.com");
+
+// Live Instagram feed via Behold (JSON), feed URL editable in the CMS. Fetched
+// server-side on the Cloudflare Worker, edge-cached, with a graceful fallback
+// to the static crops if the feed is ever unreachable (and in local dev, where
+// the sandbox cannot reach the feed host).
+const BEHOLD_FEED = str(
+	h.instagram_feed_url,
+	"https://feeds.behold.so/nVoN0zQQfjylO0kYmdEU",
+);
 let igTiles: { img: string; link: string; alt: string; caption: string }[] = [];
 try {
 	const controller = new AbortController();
 	const timer = setTimeout(() => controller.abort(), 2500);
 	const res = await fetch(BEHOLD_FEED, {
 		signal: controller.signal,
-		// Ignored by the Node dev server; caches the feed at the edge in prod.
 		cf: { cacheTtl: 600, cacheEverything: true },
 	} as RequestInit);
 	clearTimeout(timer);
@@ -59,7 +99,7 @@ try {
 					p.thumbnailUrl ||
 					p.mediaUrl,
 				link: p.permalink,
-				alt: p.prunedCaption || p.caption || "Instagram post by @jakedurrettfilms",
+				alt: p.prunedCaption || p.caption || `Instagram post by ${igHandle}`,
 				caption: p.prunedCaption || p.caption || "",
 			}))
 			.filter((t: { img?: string }) => t.img);
@@ -70,67 +110,113 @@ try {
 if (!igTiles.length) {
 	igTiles = Array.from({ length: 8 }, (_, i) => ({
 		img: `/assets/img/ig/ig${i + 1}.webp`,
-		link: "https://www.instagram.com/jakedurrettfilms",
+		link: igUrl,
 		alt: "",
 		caption: "",
 	}));
 }
+
+// ---- SEO + structured data (driven by the Home entry's SEO panel + fields) ----
+const siteUrl = str(settings.url, Astro.url.origin).replace(/\/$/, "");
+const metaDescription = str(h?.seo?.description, siteTagline);
+const keywords = str(h.keywords);
+const gaId = str(h.analytics_id);
+const canonical = str(h?.seo?.canonical, siteUrl + "/");
+const noindex = h?.seo?.noIndex === true;
+const jobTitle = str(h.schema_job_title, "Creative Director and Brand Strategist");
+const ogImagePath =
+	h?.seo?.image?.src ||
+	settings.seo?.defaultOgImage?.url ||
+	"/assets/img/og-default.jpg";
+const ogImage = new URL(ogImagePath, siteUrl + "/").href;
+const sameAs = Object.values(settings.social || {}).filter(
+	(v): v is string => typeof v === "string" && !!v,
+);
+const [locality, region] = str(h.schema_location, "Birmingham, Michigan")
+	.split(",")
+	.map((s) => s.trim());
+
+const hasOverride =
+	h.schema_json && typeof h.schema_json === "object" && Object.keys(h.schema_json).length > 0;
+const jsonLd = hasOverride
+	? h.schema_json
+	: {
+			"@context": "https://schema.org",
+			"@graph": [
+				{
+					"@type": "Person",
+					"@id": `${siteUrl}/#person`,
+					name: siteTitle,
+					jobTitle,
+					url: siteUrl + "/",
+					telephone: contactPhoneHref,
+					image: ogImage,
+					description: metaDescription,
+					address: {
+						"@type": "PostalAddress",
+						addressLocality: locality,
+						addressRegion: region,
+						addressCountry: "US",
+					},
+					sameAs,
+					worksFor: {
+						"@type": "Organization",
+						name: "Current Creative Company",
+						url: "https://currentcreativecompany.com",
+					},
+				},
+				{
+					"@type": "ProfilePage",
+					"@id": `${siteUrl}/#webpage`,
+					url: siteUrl + "/",
+					name: `${siteTitle}, ${jobTitle}`,
+					isPartOf: { "@id": `${siteUrl}/#website` },
+					about: { "@id": `${siteUrl}/#person` },
+					primaryImageOfPage: ogImage,
+				},
+			],
+		};
 ---
 
-<Base title={siteTitle} description={siteTagline}>
+<Base
+	title={siteTitle}
+	description={metaDescription}
+	keywords={keywords}
+	ogImage={ogImage}
+	canonical={canonical}
+	noindex={noindex}
+	jsonLd={jsonLd}
+	gaId={gaId}
+>
 	{/* ===== Hero ===== */}
 	<section class="hero">
 		<div class="wrap">
-			<h1 class="hero__title reveal">
-				Hi, I&rsquo;m Jake Durrett, a creative director and brand strategist
-				based in Birmingham, Michigan.
-			</h1>
+			<h1 class="hero__title reveal">{heroHeading}</h1>
 		</div>
 	</section>
 
 	{/* ===== Current Creative ===== */}
 	<section class="cc" aria-labelledby="cc-heading">
 		<div class="wrap ruled cc__grid">
-			<div class="cc__media reveal">
+			<div class="cc__media reveal reveal--slow">
 				<div class="cc__frame">
-					<picture>
-						<source srcset="/assets/img/jake-portrait.webp" type="image/webp" />
-						<img
-							class="cc__img"
-							src="/assets/img/jake-portrait.jpg"
-							alt="Jake Durrett"
-							loading="lazy"
-							decoding="async"
-						/>
-					</picture>
+					<img
+						class="cc__img"
+						src={ccImage}
+						alt={ccImageAlt}
+						loading="lazy"
+						decoding="async"
+					/>
 				</div>
 			</div>
 			<div class="cc__text reveal" style="--reveal-delay:210ms">
-				<h2 id="cc-heading" class="cc__heading">
-					After almost two decades in the agency world building brands for
-					everyone from technology firms to global financial institutions, I
-					founded Current Creative Company.
-				</h2>
-				<p class="cc__body">
-					Current Creative is a strategic branding and design studio for
-					mission-driven institutions, the museums, schools, libraries,
-					nonprofits, and founders building things that matter. It pairs brand
-					strategy and design with something most studios cannot offer, which is
-					the ability to build the AI-enabled systems a small team needs to run
-					like a large one. The studio builds the brand and the operating system
-					behind it, so the work still looks and sounds like real brand work
-					rather than automation. Current Creative runs on the same systems it
-					builds, which is the clearest proof they work.
-				</p>
-				<p class="cc__body">
-					If you have a brand that needs real strategy and a team that can build
-					it, that is where we should talk.
-				</p>
+				<h2 id="cc-heading" class="cc__heading">{ccHeading}</h2>
+				{ccBody.map((p) => <p class="cc__body">{p}</p>)}
 				<a
 					class="btn cc__btn"
-					href="https://currentcreativecompany.com"
+					href={ccButtonUrl}
 					target="_blank"
-					rel="noopener noreferrer">Visit Current Creative Company</a
+					rel="noopener noreferrer">{ccButtonLabel}</a
 				>
 			</div>
 		</div>
@@ -139,7 +225,7 @@ if (!igTiles.length) {
 	{/* ===== What I'm good at ===== */}
 	<section class="str" aria-labelledby="str-heading">
 		<div class="wrap ruled">
-			<h2 id="str-heading" class="str__heading reveal">What I&rsquo;m good at</h2>
+			<h2 id="str-heading" class="str__heading reveal">{strengthsHeading}</h2>
 			<ul class="str__grid">
 				{
 					strengths.map((s, i) => (
@@ -157,20 +243,17 @@ if (!igTiles.length) {
 	{/* ===== Reel ===== */}
 	<section class="reel">
 		<div class="wrap reel__wrap">
-			<figure class="reel__frame reveal" id="reel" data-video="fDuX0oy5fVE">
+			<figure class="reel__frame reveal reveal--slow" id="reel" data-video={reelYouTubeId}>
 				<button class="reel__btn" type="button" aria-label="Play reel">
-					<picture>
-						<source srcset="/assets/img/reel-poster.webp" type="image/webp" />
-						<img
-							class="reel__poster"
-							src="/assets/img/reel-poster.jpg"
-							alt="Jake Durrett reel: Creative Media, Brand Development and Production"
-							width="1280"
-							height="720"
-							loading="lazy"
-							decoding="async"
-						/>
-					</picture>
+					<img
+						class="reel__poster"
+						src={reelPoster}
+						alt={reelAlt}
+						width="1280"
+						height="720"
+						loading="lazy"
+						decoding="async"
+					/>
 					<span class="reel__play" aria-hidden="true">
 						<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg>
 					</span>
@@ -183,22 +266,14 @@ if (!igTiles.length) {
 	<section class="out" aria-labelledby="out-heading">
 		<div class="wrap ruled out__stack">
 			<div class="out__intro reveal">
-				<h2 id="out-heading" class="out__heading">
-					Outside the studio, I enjoy exploring the world with my wife and two
-					young daughters and capturing it along the way.
-				</h2>
-				<p class="out__body">
-					I spent years as a producer and cinematographer, and I&rsquo;ve never
-					put the camera down. On days off, you&rsquo;ll find me mostly shooting
-					timelapses, long exposures, and whatever I find when I travel. I post
-					the ongoing work to my personal Instagram at @jakedurrettfilms.
-				</p>
+				<h2 id="out-heading" class="out__heading">{outsideHeading}</h2>
+				{outsideBody.map((p) => <p class="out__body">{p}</p>)}
 			</div>
 
 			<ul class="films">
 				{
 					films.map((f, i) => (
-						<li class="film reveal" style={`--reveal-delay:${i * 140}ms`}>
+						<li class="film reveal reveal--slow" style={`--reveal-delay:${i * 140}ms`}>
 							<video
 								class="film__media"
 								autoplay
@@ -217,16 +292,16 @@ if (!igTiles.length) {
 			</ul>
 
 			<div class="ig-bar reveal">
-				<span class="ig-bar__label">From Instagram</span>
+				<span class="ig-bar__label">{igLabel}</span>
 				<a
 					class="ig-bar__handle"
-					href="https://www.instagram.com/jakedurrettfilms"
+					href={igUrl}
 					target="_blank"
-					rel="noopener noreferrer">@jakedurrettfilms</a
+					rel="noopener noreferrer">{igHandle}</a
 				>
 			</div>
 
-			<div class="ig-feed reveal" aria-label="Recent Instagram posts">
+			<div class="ig-feed reveal reveal--slow" aria-label="Recent Instagram posts">
 				<div class="ig-feed__track">
 					{
 						igTiles.map((t) => (
@@ -274,14 +349,14 @@ if (!igTiles.length) {
 	<section class="ct" aria-labelledby="ct-heading">
 		<div class="wrap ruled ct__grid">
 			<div class="ct__info reveal">
-				<h2 id="ct-heading" class="ct__heading">Get in touch</h2>
+				<h2 id="ct-heading" class="ct__heading">{contactHeading}</h2>
 				<div class="ct__details">
-					<p class="ct__lead">Let&rsquo;s talk about what you&rsquo;re making.</p>
+					<p class="ct__lead">{contactLead}</p>
 					<p class="ct__line">
-						Call or text <a href="tel:+14154126424">415-412-6424</a>
+						Call or text <a href={`tel:${contactPhoneHref}`}>{contactPhone}</a>
 					</p>
 					<p class="ct__line">
-						Email <a href="mailto:jake@jakedurrett.com">jake@jakedurrett.com</a>
+						Email <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
 					</p>
 				</div>
 			</div>
@@ -325,7 +400,7 @@ if (!igTiles.length) {
 			iframe.src =
 				"https://www.youtube-nocookie.com/embed/" +
 				id +
-				"?autoplay=1&rel=0&playsinline=1&modestbranding=1";
+				"?autoplay=1&rel=0&playsinline=1&modestbranding=1&cc_load_policy=0&iv_load_policy=3";
 			iframe.title = "Jake Durrett reel";
 			iframe.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
 			iframe.setAttribute("allowfullscreen", "");
@@ -345,7 +420,30 @@ if (!igTiles.length) {
 	   ====================================================================== */
 
 	.ruled {
-		border-top: 1px solid var(--line);
+		position: relative;
+	}
+	/* The section rule is a drawn line that sweeps in from the left as the
+	   section enters the viewport. Falls back to a static full-width line when
+	   JS is off or motion is reduced. */
+	.ruled::before {
+		content: "";
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		height: 1px;
+		background: var(--line);
+		transform-origin: left center;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		:global(.js) .ruled::before {
+			transform: scaleX(0);
+			transition: transform 1.3s cubic-bezier(0.16, 0.8, 0.3, 1);
+			transition-delay: var(--rule-delay, 0ms);
+		}
+		:global(.js) .ruled:global(.is-visible)::before {
+			transform: scaleX(1);
+		}
 	}
 
 	/* ----- Hero ----- */
@@ -447,6 +545,18 @@ if (!igTiles.length) {
 		height: 3px;
 		border-radius: 2px;
 		background: var(--accent);
+		transform-origin: left center;
+	}
+	/* The accent bar draws left-to-right as each strength reveals. */
+	@media (prefers-reduced-motion: no-preference) {
+		:global(.js) .reveal .str__bar {
+			transform: scaleX(0);
+			transition: transform 1.1s cubic-bezier(0.16, 0.8, 0.3, 1);
+			transition-delay: 0.2s;
+		}
+		:global(.js) .reveal:global(.is-visible) .str__bar {
+			transform: scaleX(1);
+		}
 	}
 	.str__title {
 		font-family: var(--font-body);
