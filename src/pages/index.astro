@@ -382,11 +382,10 @@ const jsonLd = hasOverride
 						<li class="film reveal reveal--slow" style={`--reveal-delay:${i * 140}ms`}>
 							<video
 								class="film__media"
-								autoplay
 								muted
 								loop
 								playsinline
-								preload="metadata"
+								preload="none"
 								poster={cfImg(f.poster, 640)}
 								aria-label={f.caption}
 							>
@@ -558,6 +557,42 @@ const jsonLd = hasOverride
 			iframe.style.cssText =
 				"position:absolute;top:0;left:0;width:100%;height:100%;border:0";
 			fig.replaceChildren(iframe);
+		});
+	})();
+
+	// Film grid: defer every clip's download and play it only while it is on
+	// screen. With preload="none" and no autoplay attribute, nothing downloads
+	// at page load; the observer starts playback as each film scrolls into view
+	// and pauses it when it leaves, to spare bandwidth and battery. Reduced
+	// motion leaves the poster in place and plays nothing.
+	(function () {
+		var films = document.querySelectorAll(".film__media");
+		if (!films.length) return;
+		var reduce =
+			window.matchMedia &&
+			window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		if (reduce) return;
+		if (!("IntersectionObserver" in window)) {
+			films.forEach(function (v) {
+				v.play().catch(function () {});
+			});
+			return;
+		}
+		var io = new IntersectionObserver(
+			function (entries) {
+				entries.forEach(function (entry) {
+					var v = entry.target;
+					if (entry.isIntersecting) {
+						v.play().catch(function () {});
+					} else {
+						v.pause();
+					}
+				});
+			},
+			{ threshold: 0.25 },
+		);
+		films.forEach(function (v) {
+			io.observe(v);
 		});
 	})();
 
