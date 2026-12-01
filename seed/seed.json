@@ -25,6 +25,7 @@
 			"slug": "home",
 			"label": "Home",
 			"labelSingular": "Home",
+			"routable": false,
 			"supports": ["seo", "revisions"],
 			"fields": [
 				{ "slug": "page_title", "label": "Page title", "type": "string" },
