@@ -14,6 +14,9 @@ interface Props {
 	description?: string | null;
 	image?: string | null;
 	ogImage?: string | null;
+	// A key above-the-fold image (the LCP element) to preload so it starts
+	// downloading immediately instead of after the CSS and fonts.
+	preloadImage?: string | null;
 	keywords?: string | null;
 	canonical?: string | null;
 	noindex?: boolean;
@@ -30,6 +33,7 @@ const {
 	description,
 	image,
 	ogImage,
+	preloadImage,
 	keywords,
 	canonical,
 	noindex,
@@ -118,6 +122,11 @@ const nav = ["linkedin", "instagram", "youtube", "twitter", "facebook", "github"
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>{fullTitle}</title>
+			{
+				preloadImage && (
+					<link rel="preload" as="image" href={preloadImage} fetchpriority="high" />
+				)
+			}
 			{keywords && <meta name="keywords" content={keywords} />}
 		{faviconUrl && <link rel="icon" href={faviconUrl} />}
 		{faviconUrl && <link rel="apple-touch-icon" href={faviconUrl} />}

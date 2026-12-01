@@ -13,10 +13,24 @@ export const GET: APIRoute = async () => {
 		/* fall through to the minimal default */
 	}
 
-	const text =
-		body.trim().length > 0
-			? body
-			: "# Jake Durrett\n\n> Creative director and brand strategist, founder of Current Creative Company.\n";
+	const fallback = [
+		"# Jake Durrett",
+		"",
+		"> Creative director and brand strategist in Birmingham, Michigan, and founder of Current Creative Company, a strategic branding and design studio for mission-driven institutions.",
+		"",
+		"This is the personal site of Jake Durrett. It covers his work in brand strategy, identity systems, and film and production, along with how to get in touch.",
+		"",
+		"## Links",
+		"",
+		"- [Home](https://jakedurrett.com/): Portfolio, background, and current work.",
+		"- [Current Creative Company](https://currentcreativecompany.com/): The strategic branding and design studio Jake founded.",
+		"- [LinkedIn](https://www.linkedin.com/in/jakedurrett): Professional background and work history.",
+		"- [Instagram](https://www.instagram.com/jakedurrettfilms): Recent film and photography work.",
+		"- [Email](mailto:jake@jakedurrett.com): Reach Jake about brand, design, or production work.",
+		"",
+	].join("\n");
+
+	const text = body.trim().length > 0 ? body : fallback;
 
 	return new Response(text, {
 		headers: {
