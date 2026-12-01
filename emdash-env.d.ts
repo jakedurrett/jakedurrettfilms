@@ -5,6 +5,46 @@
 
 import type { BylineSummary, ContentBylineCredit, TaxonomyTerm, PortableTextBlock } from "emdash";
 
+export interface Home {
+  id: string;
+  slug: string | null;
+  status: string;
+  hero_heading: string;
+  cc_heading?: string;
+  cc_body?: string;
+  cc_image?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
+  cc_button_label?: string;
+  cc_button_url?: string;
+  strengths_heading?: string;
+  strengths?: { "title": string; "body": string }[];
+  reel_poster?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
+  reel_youtube_id?: string;
+  reel_alt?: string;
+  outside_heading?: string;
+  outside_body?: string;
+  films?: { "caption": string; "video"?: string | null; "poster"?: string | null }[];
+  instagram_label?: string;
+  instagram_handle?: string;
+  instagram_url?: string;
+  instagram_feed_url?: string;
+  contact_heading?: string;
+  contact_lead?: string;
+  contact_phone?: string;
+  contact_email?: string;
+  keywords?: string;
+  analytics_id?: string;
+  llms_txt?: string;
+  schema_job_title?: string;
+  schema_location?: string;
+  schema_json?: unknown;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
 export interface Page {
   id: string;
   slug: string | null;
@@ -37,6 +77,7 @@ export interface Post {
 
 declare module "emdash" {
   interface EmDashCollections {
+    home: Home;
     pages: Page;
     posts: Post;
   }
