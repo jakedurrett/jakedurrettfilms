@@ -69,6 +69,10 @@
 				{ "slug": "llms_txt", "label": "llms.txt — the AI-crawler summary served at /llms.txt", "type": "text" },
 				{ "slug": "schema_job_title", "label": "Structured data — job title", "type": "string" },
 				{ "slug": "schema_location", "label": "Structured data — location (City, State)", "type": "string" },
+				{ "slug": "schema_street", "label": "Structured data — street address", "type": "string" },
+				{ "slug": "schema_postal_code", "label": "Structured data — postal code", "type": "string" },
+				{ "slug": "schema_country", "label": "Structured data — country code", "type": "string" },
+				{ "slug": "schema_sameas", "label": "Structured data — profile links (sameAs, one per line)", "type": "text" },
 				{ "slug": "schema_json", "label": "Structured data — advanced JSON-LD override (optional, leave blank to auto-generate)", "type": "json" }
 			]
 		},
@@ -171,6 +175,10 @@
 					"analytics_id": "G-5RLREEPC94",
 					"schema_job_title": "Creative Director and Brand Strategist",
 					"schema_location": "Birmingham, Michigan",
+					"schema_street": "33717 Woodward Ave, Suite 526",
+					"schema_postal_code": "48009",
+					"schema_country": "US",
+					"schema_sameas": "https://www.linkedin.com/in/jakedurrett\nhttps://www.instagram.com/jakedurrettfilms\nhttps://www.facebook.com/jakedurrettfilms",
 					"llms_txt": "# Jake Durrett\n\n> Jake Durrett is a creative director and brand strategist in Birmingham, Michigan, and the founder of Current Creative Company, a strategy-first branding and design studio for schools, nonprofits, foundations, and cultural institutions.\n\nJake spent a decade in San Francisco producing brand and digital work for some of the most recognized organizations in the country, including the Silicon Valley Community Foundation, Google, Spotify, Deloitte, Templeton World Charity Foundation, Disney, Salesforce, the San Francisco Symphony, and the Sacramento Kings, and more than fifteen years leading brand, web, video, and photography production. The nonprofit and school work was always the most meaningful to him, and it is why he built Current Creative Company. He designs in Figma and the full Adobe Creative Suite and directs front-end development across HTML, CSS, and JavaScript, bridging creative and engineering rather than handing a design over a wall, and he is an FAA-certified drone pilot who shoots his own aerial work. He works nationally from Birmingham, Michigan.\n\n## What he does\n\n- Brand strategy and positioning, from research and stakeholder interviews through naming, brand architecture, and go-to-market.\n- Visual identity and design systems, built in Figma and the full Adobe Creative Suite.\n- Websites and front-end development across HTML, CSS, and JavaScript, with accessible, standards-based, and SEO-sound builds.\n- Brand photography, film, and FAA-certified aerial production on professional cinema systems.\n- Creative direction that stays with an engagement from strategy through launch.\n\n## Links\n\n- Current Creative Company: https://currentcreativecompany.com\n- LinkedIn: https://www.linkedin.com/in/jakedurrett\n- Instagram: https://www.instagram.com/jakedurrettfilms\n\n## Contact\n\n- Email: jake@jakedurrett.com\n- Call or text: 415-412-6424\n"
 				}
 			}

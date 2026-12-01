@@ -93,9 +93,21 @@ export const HOME_DEFAULTS = {
 	contactPhone: "415-412-6424",
 	contactEmail: "jake@jakedurrett.com",
 
-	// SEO / structured data
+	// SEO / structured data. The business address (Current Creative's studio)
+	// feeds the ProfessionalService / local-business schema.
 	jobTitle: "Creative Director and Brand Strategist",
 	schemaLocation: "Birmingham, Michigan",
+	schemaStreet: "33717 Woodward Ave, Suite 526",
+	schemaPostalCode: "48009",
+	schemaCountry: "US",
+	// Profile links for schema.org sameAs. Lives separately from the header nav
+	// (Settings -> Social), so Facebook appears here for search engines without
+	// being added to the visible navigation.
+	schemaSameAs: [
+		"https://www.linkedin.com/in/jakedurrett",
+		"https://www.instagram.com/jakedurrettfilms",
+		"https://www.facebook.com/jakedurrettfilms",
+	],
 	ogImage: "/assets/img/og-default.jpg",
 } as const;
 

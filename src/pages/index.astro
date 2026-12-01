@@ -130,12 +130,33 @@ const ogImagePath =
 	settings.seo?.defaultOgImage?.url ||
 	D.ogImage;
 const ogImage = new URL(ogImagePath, siteUrl + "/").href;
-const sameAs = Object.values(settings.social || {}).filter(
-	(v): v is string => typeof v === "string" && !!v,
-);
+// Schema sameAs: every profile we want search engines to associate with Jake,
+// editable in the CMS ("Profile links"). Kept separate from the header nav
+// (Settings -> Social) so a profile like Facebook can be listed here for SEO
+// without appearing in the visible navigation.
+const sameAs = (
+	str(h.schema_sameas)
+		? str(h.schema_sameas).split(/[\n,]/)
+		: [...D.schemaSameAs]
+)
+	.map((s) => s.trim())
+	.filter(Boolean);
 const [locality, region] = str(h.schema_location, D.schemaLocation)
 	.split(",")
 	.map((s) => s.trim());
+// Business address for the local-business / ProfessionalService schema. All
+// editable in the CMS; defaults to Current Creative's studio address.
+const schemaStreet = str(h.schema_street, D.schemaStreet);
+const schemaPostalCode = str(h.schema_postal_code, D.schemaPostalCode);
+const schemaCountry = str(h.schema_country, D.schemaCountry);
+const postalAddress = {
+	"@type": "PostalAddress",
+	streetAddress: schemaStreet,
+	addressLocality: locality,
+	addressRegion: region,
+	postalCode: schemaPostalCode,
+	addressCountry: schemaCountry,
+};
 
 const hasOverride =
 	h.schema_json && typeof h.schema_json === "object" && Object.keys(h.schema_json).length > 0;
@@ -153,12 +174,7 @@ const jsonLd = hasOverride
 					telephone: contactPhoneHref,
 					image: ogImage,
 					description: metaDescription,
-					address: {
-						"@type": "PostalAddress",
-						addressLocality: locality,
-						addressRegion: region,
-						addressCountry: "US",
-					},
+					address: postalAddress,
 					sameAs,
 					worksFor: {
 						"@type": "Organization",
@@ -174,6 +190,18 @@ const jsonLd = hasOverride
 					isPartOf: { "@id": `${siteUrl}/#website` },
 					about: { "@id": `${siteUrl}/#person` },
 					primaryImageOfPage: ogImage,
+				},
+				{
+					"@type": "ProfessionalService",
+					"@id": `${siteUrl}/#business`,
+					name: siteTitle,
+					url: siteUrl + "/",
+					image: ogImage,
+					telephone: contactPhoneHref,
+					address: postalAddress,
+					areaServed: "US",
+					founder: { "@id": `${siteUrl}/#person` },
+					sameAs,
 				},
 			],
 		};
