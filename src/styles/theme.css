@@ -5,6 +5,13 @@
    values match the Figma boards exactly (desktop 1440 / tablet 820 / mobile 390).
    ========================================================================== */
 
+/* The hidden attribute must always hide, even on elements a class gives an
+   explicit display (flex/grid). Without this, a class rule of equal specificity
+   that comes later wins and [hidden] elements keep showing. */
+[hidden] {
+	display: none !important;
+}
+
 :root {
 	/* Palette — light */
 	--paper: #fbfaf7;
