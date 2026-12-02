@@ -612,6 +612,11 @@ const jsonLd = hasOverride
 	(function () {
 		var form = document.getElementById("contact-form");
 		if (!form) return;
+		// cf_ts is rendered server-side, so a cached page would freeze it and
+		// defeat the plugin's minimum-fill-time anti-spam check. Refresh it on
+		// load so the timestamp is correct for every visitor, cache or no cache.
+		var cfTs = form.querySelector('input[name="cf_ts"]');
+		if (cfTs) cfTs.value = String(Date.now());
 		var note = document.getElementById("contact-note");
 		var btn = form.querySelector("button[type=submit]");
 		form.addEventListener("submit", function (e) {
