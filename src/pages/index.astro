@@ -1,22 +1,33 @@
 ---
-import { getEmDashEntry, getSiteSettings } from "emdash";
+import { getEmDashEntry, getSiteSettingsWithCacheHint } from "emdash";
 import Base from "../layouts/Base.astro";
 import { resolveStarterSiteIdentity } from "../utils/site-identity";
 
 // Every value on this page is read directly from the CMS "Home" entry and the
 // site Settings. There are no hard-coded content defaults anywhere: a field left
 // empty in the CMS renders empty here, so the CMS is the single source of truth.
-const settings = await getSiteSettings();
+const settingsResult = await getSiteSettingsWithCacheHint();
+const settings = settingsResult.data;
 const { siteTitle, siteTagline } = resolveStarterSiteIdentity(settings);
 
 let home: { data?: Record<string, any> } | null = null;
+let homeCacheHint: unknown = null;
 try {
 	const res = await getEmDashEntry("home", "home");
 	home = res?.entry ?? null;
+	homeCacheHint = res?.cacheHint ?? null;
 } catch {
 	home = null;
 }
 const h: Record<string, any> = home?.data ?? {};
+
+// Register route-cache hints so the homepage is cached and invalidated on
+// publish, exactly as every other content page is. Without this the route is
+// never cached, so each request re-renders the page and re-runs its D1 queries.
+if (Astro.cache?.enabled) {
+	Astro.cache.set(settingsResult.cacheHint);
+	if (homeCacheHint) Astro.cache.set(homeCacheHint);
+}
 
 // Type-safety helpers only. They return the CMS value or an empty value; they
 // never substitute content of their own.
