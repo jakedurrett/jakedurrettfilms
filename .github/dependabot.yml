@@ -1,0 +1,38 @@
+# Dependabot keeps the site's dependencies current by opening pull requests
+# on a schedule. It never merges anything: Jake reviews and ships each one
+# through the normal staging-then-production flow. Related packages are
+# grouped so an Astro or EmDash bump arrives as one PR, not several.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "07:00"
+      timezone: "America/Detroit"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "deps"
+    groups:
+      astro:
+        patterns:
+          - "astro"
+          - "@astrojs/*"
+      emdash:
+        patterns:
+          - "emdash"
+          - "@emdash-cms/*"
+      types:
+        patterns:
+          - "@types/*"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "07:00"
+      timezone: "America/Detroit"
+    commit-message:
+      prefix: "ci"
