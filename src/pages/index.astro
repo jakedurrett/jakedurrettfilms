@@ -149,6 +149,9 @@ const cfFields = contactForm?.fields ?? [];
 const cfSuccess =
 	txt(contactForm?.successMessage) || "Thank you, your message has been sent.";
 const cfSubmitLabel = txt(contactForm?.submitLabel) || "Send message";
+// Turnstile site key, exposed by the Contact Forms plugin only when both keys
+// are set in its settings. Empty when Turnstile is off, which renders no widget.
+const cfTurnstileKey = (contactForm as any)?.turnstileSiteKey || "";
 const cfAutocomplete = (key: string): string | undefined =>
 	key === "first_name"
 		? "given-name"
@@ -532,6 +535,9 @@ const jsonLd = hasOverride
 							)}
 						</div>
 					))}
+					{cfTurnstileKey && (
+						<div class="cf-turnstile" data-sitekey={cfTurnstileKey}></div>
+					)}
 					<button class="btn" type="submit">{cfSubmitLabel}</button>
 					<p class="ct__note" id="contact-note" role="status" aria-live="polite"></p>
 				</form>
@@ -542,6 +548,9 @@ const jsonLd = hasOverride
 			)}
 		</div>
 	</section>
+	{cfTurnstileKey && (
+		<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+	)}
 </Base>
 
 <script is:inline>
